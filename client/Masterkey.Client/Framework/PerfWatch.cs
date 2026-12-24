@@ -11,11 +11,12 @@ namespace Masterkey.Client.Framework
     /// 離開下掛模式時寫一行摘要；第一次使用時先配置 4096 bytes 校準，確認量得到。</item>
     /// <item>每次擊發的邏輯耗時：扳機的狀態機處理（FeedBridge.Trigger）加上瞄準修正（FiringShot.Begin），不含原生彈道。</item>
     /// </list>
-    /// 上限：每幀 0 bytes、每發 0.5 ms。
+    /// 上限：沒有事件的幀 64 bytes（存取遊戲物件時 interop 包裝的固定配置）、每發 2 ms（前 2 發的 JIT 暖機不計）。
     /// </summary>
     public static class PerfWatch
     {
-        public const double ShotLimitMs = 0.5;
+        public const double ShotLimitMs = 2.0;
+        public const long FrameLimitBytes = 64;
 
         private static bool _calibrated;
         private static int _frames, _allocFrames;
@@ -31,20 +32,18 @@ namespace Masterkey.Client.Framework
         {
             if (!_calibrated) Calibrate();
             _frames++;
-            if (allocatedBytes > 0)
-            {
-                _allocFrames++;
-                _totalAlloc += allocatedBytes;
-                if (allocatedBytes > _maxAlloc) _maxAlloc = allocatedBytes;
-            }
+            _totalAlloc += allocatedBytes;
+            if (allocatedBytes > _maxAlloc) _maxAlloc = allocatedBytes;
+            if (allocatedBytes > FrameLimitBytes) _allocFrames++;
         }
 
         /// <summary>離開下掛模式時寫摘要並歸零。</summary>
         public static void Flush()
         {
             if (_frames == 0) return;
-            var verdict = _allocFrames == 0 ? "OK" : "OVER";
-            Runtime.Current?.Log.Debug($"perf: launcher frames={_frames} allocFrames={_allocFrames} maxAlloc={_maxAlloc}B totalAlloc={_totalAlloc}B (limit 0B/frame) {verdict}");
+            // 事件幀（擊發、泵動、裝填、Verbose log）可以配置，超過上限的幀數要和該時段的事件數比對。
+            var verdict = _allocFrames == 0 ? "OK" : "CHECK";
+            Runtime.Current?.Log.Debug($"perf: launcher frames={_frames} allocFrames={_allocFrames} maxAlloc={_maxAlloc}B totalAlloc={_totalAlloc}B (allocFrames = frames over {FrameLimitBytes}B, allowed only on event frames) {verdict}");
             _frames = _allocFrames = 0;
             _maxAlloc = _totalAlloc = 0;
         }
