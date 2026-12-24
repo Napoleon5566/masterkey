@@ -58,6 +58,12 @@ namespace Masterkey.Build
         /// <summary>不得出現在 prefab 的節點名稱（`*` 為萬用字元）；列在 requiredNodes 的除外。</summary>
         public string[] forbiddenNodes;
         public NodeSpec[] addNodes;
+
+        /// <summary>
+        /// 以這個自製 clip 第 0 幀當手部節點的靜止姿勢。下掛 animator 開始執行前（例如剛進 raid），
+        /// 主槍模式的左手 IK 目標就是這個靜止姿勢；M203 原版 prefab 的手掌靜止姿勢也等於它的主槍待機 clip 第 0 幀。
+        /// </summary>
+        public string restPoseClip;
         public GripSpec gripPose;
         public int transformLinkCount;
         public LinkSpec[] transformLinks;

@@ -110,6 +110,7 @@ namespace Masterkey.Build
             }
             root.AddComponent<Animator>();
             AddGripPose(root, spec);
+            ApplyRestPose(root, spec);
             AssignMaterials(root, spec);
             AddLods(root, spec);
             AddLinks(root, spec);
@@ -188,6 +189,18 @@ namespace Masterkey.Build
             grip.DontCache = g.dontCache;
             grip.FingerTransforms = new Transform[0];
             grip.Fingers = new Quaternion[0];
+        }
+
+        /// <summary>
+        /// 手部節點的靜止姿勢改成主槍待機 clip 的第 0 幀，和 M203 原版相同：下掛 animator 還沒執行時，
+        /// 左手握在主槍護木上，而不是 Masterkey 護木（建模時的靜止姿勢）。所有手部狀態的 clip 都有手掌曲線，不受影響。
+        /// </summary>
+        private static void ApplyRestPose(GameObject root, PrefabSpec spec)
+        {
+            if (string.IsNullOrEmpty(spec.restPoseClip)) return;
+            var path = $"{AnimControllerBuilder.AuthoredClipFolder}/{spec.restPoseClip}.anim";
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path) ?? throw new System.InvalidOperationException($"rest pose clip {path} is missing");
+            clip.SampleAnimation(root, 0f);
         }
 
         private static void AddLinks(GameObject root, PrefabSpec spec)

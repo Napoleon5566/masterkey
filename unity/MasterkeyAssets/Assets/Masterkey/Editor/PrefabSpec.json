@@ -14,6 +14,7 @@
     { "name": "Weapon_anim_override", "parent": "Weapon_root_original_position", "localPosition": [0.0000004386901650832442, 0.0000002288818308215923, 0], "components": ["CommonAssets.Scripts.AlternativePropBone"] }
   ],
   "transformLinkCount": 20,
+  "restPoseClip": "mk_idle_rifle",
   "gripPose": { "_note": "值取自 M203 model prefab 的 Base HumanLPalm（Hand 0 左手、GripType 2 UnderbarrelWeapon、DoorState 7、DontCache 1）", "node": "Base HumanLPalm", "hand": 0, "gripType": 2, "doorState": 7, "dontCache": true },
   "transformLinks": [
     { "index": 2, "node": "Base HumanLPalm" },
