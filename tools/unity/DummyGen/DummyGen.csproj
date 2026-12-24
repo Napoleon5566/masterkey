@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    IL2CPP 遊戲沒有原始的 managed 組件。這個工具用 BepInEx 附帶的 Cpp2IL，從 GameAssembly.dll 與 global-metadata.dat
+    產生只有型別、欄位與屬性的 dummy 組件（與 BepInEx 的 DumpDummyAssemblies 相同），作為 StubGen 的輸入。
+    只讀 SPT 安裝；Cpp2IL 等組件從 BepInEx/core 參考並複製到 build/，不提交。
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BaseOutputPath>..\..\..\build\dummygen\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath>..\..\..\build\dummygen\obj\</BaseIntermediateOutputPath>
+    <MkSptRoot Condition="'$(MkSptRoot)' == ''">$(MK_SPT_ROOT)</MkSptRoot>
+    <BepCore>$(MkSptRoot)\BepInEx\core</BepCore>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(BepCore)\Cpp2IL.Core.dll" />
+    <Reference Include="$(BepCore)\LibCpp2IL.dll" />
+    <Reference Include="$(BepCore)\AssetRipper.Primitives.dll" />
+    <Reference Include="$(BepCore)\AsmResolver.dll" />
+    <Reference Include="$(BepCore)\AsmResolver.DotNet.dll" />
+    <Reference Include="$(BepCore)\AsmResolver.PE.dll" />
+    <Reference Include="$(BepCore)\AsmResolver.PE.File.dll" />
+    <Reference Include="$(BepCore)\AssetRipper.CIL.dll" />
+    <Reference Include="$(BepCore)\Disarm.dll" />
+    <Reference Include="$(BepCore)\Iced.dll" />
+    <Reference Include="$(BepCore)\Gee.External.Capstone.dll" />
+    <Reference Include="$(BepCore)\WasmDisassembler.dll" />
+    <Reference Include="$(BepCore)\StableNameDotNet.dll" />
+  </ItemGroup>
+</Project>
