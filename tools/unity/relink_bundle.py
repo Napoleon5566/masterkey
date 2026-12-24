@@ -317,7 +317,7 @@ def drop_unused_shaders(env, target, bundle_tree: dict, current: dict) -> int:
 
 
 OWN_TEXTURE_SLOTS = ("_MainTex", "_BumpMap", "_SpecMap")  # 本專案的貼圖（tools/unity/make_textures.py）
-GAME_TEXTURE_SLOTS = ("_Cube",)  # 反射用的 cubemap 沿用範本材質（M203 固定架）的，和旁邊的原廠零件反光一致
+GAME_TEXTURE_SLOTS = ("_Cube",)  # 反射用的 cubemap 沿用 870 材質的，和旁邊的 870 零件反光一致
 
 
 def authored_tex_envs(template_envs: list, own_envs: list, source, target, added: list) -> list:
