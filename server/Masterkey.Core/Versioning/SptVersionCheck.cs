@@ -4,7 +4,7 @@ public enum VersionStatus { Ok, Unavailable, Unparseable, Mismatch }
 
 public sealed record VersionResult(VersionStatus Status, string? Raw)
 {
-    public const string Supported = "4.1.3";
+    public const string Supported = "5.0.0";
 
     public string Log => Status switch
     {

@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Masterkey.Core;
 using Masterkey.Core.Config;
 using Masterkey.Core.Injection;
@@ -25,14 +25,13 @@ public class LootBlacklistTests
 public class MetadataTests
 {
     [Theory]
-    [InlineData("4.1.0", true)]
-    [InlineData("4.1.2", true)]
-    [InlineData("4.1.3", true)]
-    [InlineData("4.1.6", true)]
-    [InlineData("4.0.9", false)]
-    [InlineData("4.2.0", false)]
-    [InlineData("5.0.0", false)]
-    public void Range_covers_only_4_1_x(string version, bool expected) =>
+    [InlineData("5.0.0", true)]
+    [InlineData("5.0.3", true)]
+    [InlineData("4.1.3", false)]
+    [InlineData("4.9.9", false)]
+    [InlineData("5.1.0", false)]
+    [InlineData("6.0.0", false)]
+    public void Range_covers_only_5_0_x(string version, bool expected) =>
         Assert.Equal(expected, new Metadata().SptVersion.IsSatisfied(new Version(version)));
 }
 
@@ -99,9 +98,9 @@ public class RealDatabaseTests
         Assert.True(r.Success, r.Error?.ToString());
         var plan = r.Plan!;
         Assert.Equal(17, plan.AmmoCount);
-        Assert.Equal(2, plan.SlotCount);
-        Assert.Equal(1, plan.ConflictCount);
-        Assert.Equal(32, plan.Drafts!.Masterkey.Conflicts.Count);
+        Assert.Equal(3, plan.SlotCount);
+        Assert.Equal(4, plan.ConflictCount);
+        Assert.Equal(53, plan.Drafts!.Masterkey.Conflicts.Count);
         Assert.Equal(1.61, plan.Drafts.Ghost.ShotgunDispersion, 6); // 870 原廠槍管（M870 Default 預設組）1.4 × 1.15
         Assert.Equal(1.61, plan.ShotgunDispersion, 6);
         Assert.Empty(plan.Warnings);

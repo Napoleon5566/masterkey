@@ -14,9 +14,9 @@ public class SptVersionCheckTests
     [Fact]
     public void Supported_version_is_ok()
     {
-        var r = SptVersionCheck.Evaluate("4.1.3");
+        var r = SptVersionCheck.Evaluate("5.0.0");
         Assert.Equal(VersionStatus.Ok, r.Status);
-        Assert.Equal("[Masterkey] SPT 4.1.3 OK", r.Log);
+        Assert.Equal("[Masterkey] SPT 5.0.0 OK", r.Log);
     }
 
     [Theory]
@@ -36,8 +36,8 @@ public class SptVersionCheckTests
     [Fact]
     public void Other_versions_warn()
     {
-        Assert.Equal("MK-S006 SPT version check anomaly: running 4.1.6 but only 4.1.3 is supported; continuing", SptVersionCheck.Evaluate("4.1.6").Log);
-        Assert.Equal(VersionStatus.Ok, SptVersionCheck.Evaluate("4.1.3-rc1").Status);
+        Assert.Equal("MK-S006 SPT version check anomaly: running 5.0.1 but only 5.0.0 is supported; continuing", SptVersionCheck.Evaluate("5.0.1").Log);
+        Assert.Equal(VersionStatus.Ok, SptVersionCheck.Evaluate("5.0.0-RELEASE+6f2bddd").Status);
     }
 }
 

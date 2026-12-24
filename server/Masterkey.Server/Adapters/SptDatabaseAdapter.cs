@@ -81,7 +81,7 @@ public class SptDatabaseAdapter(TemplateTable templates, CustomItemService custo
     {
         var undo = Clone(ResearchIds.M203, ModIds.Masterkey, ModIds.MasterkeyName, handbook: true);
         var p = Props(ModIds.Masterkey);
-        p.Prefab = (p.Prefab ?? new Prefab()) with { Path = d.PrefabPath };
+        p.Prefab = p.Prefab is null ? new Prefab { Path = d.PrefabPath, Rcid = "" } : p.Prefab with { Path = d.PrefabPath };
         p.LinkedWeapon = ModIds.MasterkeyGhost;
         p.Weight = d.Weight;
         p.Width = d.Width;
@@ -154,14 +154,14 @@ public class SptDatabaseAdapter(TemplateTable templates, CustomItemService custo
     {
         var first = Retarget(chambers, ModIds.Masterkey, ModIds.MasterkeySlotChamber, d.ChamberFilter)[0];
         var tube = ModIds.TubeSlots.Zip(ModIds.TubeSlotIds, (name, id) =>
-            first with { Id = new MongoId(id), Name = name, Properties = (first.Properties ?? new SlotProperties()) with { Filters = [new SlotFilter { Filter = Ids(d.ChamberFilter) }] } });
+            first with { Id = new MongoId(id), Name = name, Properties = (first.Properties ?? new SlotProperties { Filters = [] }) with { Filters = [new SlotFilter { Filter = Ids(d.ChamberFilter) }] } });
         return [first, .. tube];
     }
 
     private static List<Slot> Retarget(IEnumerable<Slot>? chambers, string parentId, string slotId, IEnumerable<string> ammo)
     {
         var first = chambers?.FirstOrDefault() ?? throw new InvalidOperationException($"{parentId}: no chamber");
-        var props = (first.Properties ?? new SlotProperties()) with { Filters = [new SlotFilter { Filter = Ids(ammo) }] };
+        var props = (first.Properties ?? new SlotProperties { Filters = [] }) with { Filters = [new SlotFilter { Filter = Ids(ammo) }] };
         return [first with { Id = new MongoId(slotId), Parent = new MongoId(parentId), Properties = props }];
     }
 }

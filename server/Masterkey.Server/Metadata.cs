@@ -4,10 +4,10 @@ using Version = SemanticVersioning.Version;
 
 namespace Masterkey.Server;
 
-/// <summary>範圍涵蓋 4.1.x，因為 SPT 的版本檢查是全有全無；非 4.1.3 由 MK-S006 警告。</summary>
+/// <summary>範圍涵蓋 5.0.x，因為 SPT 的版本檢查是全有全無；非 5.0.0 由 MK-S006 警告。</summary>
 public record Metadata : IModMetadata
 {
-    public const string SptRange = ">=4.1.0 <4.2.0";
+    public const string SptRange = ">=5.0.0 <5.1.0";
     public const string ModVersion = "1.0.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
 
     public string ModGuid { get; init; } = "local.masterkey.server";

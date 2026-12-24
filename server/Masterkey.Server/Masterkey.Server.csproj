@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    server 模組。參考 SPT 4.1.3 開發用安裝的組件（SPT_Runtime；server 為 net10.0），不複製進輸出。
+    server 模組。參考 SPT 5.0 開發用安裝的組件（SPT_Runtime；server 為 net10.0），不複製進輸出。
     建置：dotnet build server/Masterkey.Server -c Release（MK_SPT_ROOT 由 dev.cmd 設定，或以 -p:MkSptRoot=<path> 指定）
   -->
   <PropertyGroup>
@@ -17,7 +17,7 @@
 
   <Target Name="MkCheckSptRoot" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="'$(MkSptRoot)' == '' Or !Exists('$(SptRuntime)\SPTarkov.Server.Core.dll')"
-           Text="MK_SPT_ROOT is not set or is not an SPT 4.1.3 install (missing $(SptRuntime)\SPTarkov.Server.Core.dll)" />
+           Text="MK_SPT_ROOT is not set or is not an SPT 5.0 install (missing $(SptRuntime)\SPTarkov.Server.Core.dll)" />
   </Target>
 
   <ItemGroup>
