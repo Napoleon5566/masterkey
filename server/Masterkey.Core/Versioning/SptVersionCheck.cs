@@ -1,0 +1,30 @@
+namespace Masterkey.Core.Versioning;
+
+public enum VersionStatus { Ok, Unavailable, Unparseable, Mismatch }
+
+public sealed record VersionResult(VersionStatus Status, string? Raw)
+{
+    public const string Supported = "4.1.3";
+
+    public string Log => Status switch
+    {
+        VersionStatus.Ok => $"[Masterkey] SPT {Supported} OK",
+        VersionStatus.Unavailable => "MK-S006 SPT version check anomaly: version unavailable; continuing",
+        VersionStatus.Unparseable => $"MK-S006 SPT version check anomaly: cannot parse '{Raw}'; continuing",
+        _ => $"MK-S006 SPT version check anomaly: running {Raw} but only {Supported} is supported; continuing",
+    };
+}
+
+/// <summary>版本異常時只警告，注入照常進行，存檔才載得起來。</summary>
+public static class SptVersionCheck
+{
+    public static VersionResult Evaluate(string? version)
+    {
+        if (string.IsNullOrWhiteSpace(version)) return new(VersionStatus.Unavailable, null);
+        var core = version.Trim().Split('-', '+')[0];
+        var parts = core.Split('.');
+        var numeric = parts.Length == 3 && parts.All(p => p.Length > 0 && p.All(char.IsAsciiDigit));
+        if (!numeric) return new(VersionStatus.Unparseable, version);
+        return new(core == VersionResult.Supported ? VersionStatus.Ok : VersionStatus.Mismatch, version.Trim());
+    }
+}

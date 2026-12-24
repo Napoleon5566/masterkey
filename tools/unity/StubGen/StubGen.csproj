@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 從遊戲組件的 metadata 產生 Unity stub。只讀型別與序列化欄位。 -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BaseOutputPath>..\..\..\build\stubgen\bin\</BaseOutputPath>
+    <BaseIntermediateOutputPath>..\..\..\build\stubgen\obj\</BaseIntermediateOutputPath>
+    <MkSptRoot Condition="'$(MkSptRoot)' == ''">$(MK_SPT_ROOT)</MkSptRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Mono.Cecil"><HintPath>$(MkSptRoot)\BepInEx\core\Mono.Cecil.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

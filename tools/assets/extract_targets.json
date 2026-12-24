@@ -1,0 +1,31 @@
+{
+  "_note": "Bundles to extract with AssetRipper. Paths are relative to StreamingAssets/Windows/. tools/assets/bundle_closure.py expands their dependencies.",
+  "targets": {
+    "r870": [
+      "assets/content/weapons/m870/weapon_remington_model_870_12g_container.bundle"
+    ],
+    "r870_barrels": [
+      "assets/content/items/mods/barrels/barrel_870_express_rifle_sights_fixed_improved_cylinder_508mm.bundle",
+      "assets/content/items/mods/barrels/barrel_870_extra_barrel_355mm.bundle",
+      "assets/content/items/mods/barrels/barrel_870_fixed_improved_cylinder_508mm.bundle",
+      "assets/content/items/mods/barrels/barrel_870_vent_rib_barrel_660mm.bundle",
+      "assets/content/items/mods/barrels/barrel_870_vent_rib_barrel_cut_off_325mm.bundle"
+    ],
+    "r870_mag_tubes": [
+      "assets/content/items/mods/magazines/mag_870_remington_magazie_cap_12g_4.bundle",
+      "assets/content/items/mods/magazines/mag_870_remington_magazie_extension_12g_7.bundle",
+      "assets/content/items/mods/magazines/mag_870_remington_magazie_extension_12g_10.bundle"
+    ],
+    "r870_forends": [
+      "assets/content/items/mods/handguards/handguard_870_fab_defence_pr870.bundle",
+      "assets/content/items/mods/handguards/handguard_870_magpul_moe_870.bundle",
+      "assets/content/items/mods/handguards/handguard_870_remington_12g_speedfeed_short.bundle"
+    ],
+    "m203": [
+      "assets/content/weapons/m203/launcher_ar15_colt_m203_40x46_container.bundle"
+    ],
+    "bear_hands": [
+      "assets/content/hands/bear/bear_hands_skin.bundle"
+    ]
+  }
+}

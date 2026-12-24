@@ -1,0 +1,377 @@
+{
+  "fps": 30,
+  "lengthTolerance": 0.1,
+  "alignFrames": 1.0,
+  "actions": [
+    {
+      "action": "切入",
+      "clip": "mk_switch_in",
+      "targetSec": 0.6,
+      "requires": []
+    },
+    {
+      "action": "待機握持",
+      "clip": "mk_idle",
+      "targetSec": 1.0,
+      "requires": []
+    },
+    {
+      "action": "瞄準握持",
+      "clip": "mk_idle",
+      "targetSec": 1.0,
+      "requires": []
+    },
+    {
+      "action": "擊發",
+      "clip": "mk_fire",
+      "targetSec": 0.125,
+      "requires": []
+    },
+    {
+      "action": "泵動",
+      "clip": "mk_pump",
+      "targetSec": 0.8,
+      "requires": [
+        "PumpCommitted"
+      ]
+    },
+    {
+      "action": "裝填開始",
+      "clip": "mk_reload_start",
+      "targetSec": 0.667,
+      "requires": []
+    },
+    {
+      "action": "逐發裝填",
+      "clip": "mk_shell_in",
+      "targetSec": 1.0,
+      "requires": [
+        "ShellInserted"
+      ]
+    },
+    {
+      "action": "裝填結束",
+      "clip": "mk_reload_end",
+      "targetSec": 0.333,
+      "requires": []
+    },
+    {
+      "action": "空擊",
+      "clip": "mk_fire",
+      "targetSec": 0.125,
+      "requires": []
+    },
+    {
+      "action": "檢查彈藥",
+      "clip": "mk_check",
+      "targetSec": 1.6,
+      "requires": []
+    },
+    {
+      "action": "切出",
+      "clip": "mk_switch_out",
+      "targetSec": 0.5,
+      "requires": []
+    }
+  ],
+  "states": [
+    {
+      "state": "MK PUMP",
+      "clip": "mk_pump",
+      "lengthSec": 0.8,
+      "keyEvents": [
+        {
+          "name": "PumpBack",
+          "normalizedTime": 0.275
+        },
+        {
+          "name": "EjectCasing",
+          "normalizedTime": 0.447
+        },
+        {
+          "name": "PumpForward",
+          "normalizedTime": 0.481
+        },
+        {
+          "name": "PumpCommitted",
+          "normalizedTime": 0.653
+        }
+      ]
+    },
+    {
+      "state": "MK PUMP ADS",
+      "clip": "mk_pump_ads",
+      "lengthSec": 0.8,
+      "keyEvents": [
+        {
+          "name": "PumpBack",
+          "normalizedTime": 0.275
+        },
+        {
+          "name": "EjectCasing",
+          "normalizedTime": 0.447
+        },
+        {
+          "name": "PumpForward",
+          "normalizedTime": 0.481
+        },
+        {
+          "name": "PumpCommitted",
+          "normalizedTime": 0.653
+        }
+      ]
+    },
+    {
+      "state": "MK RELOAD START",
+      "clip": "mk_reload_start",
+      "lengthSec": 0.667,
+      "keyEvents": [
+        {
+          "name": "HandOff",
+          "normalizedTime": 0.116
+        }
+      ]
+    },
+    {
+      "state": "MK SHELL IN",
+      "clip": "mk_shell_in",
+      "lengthSec": 1.0,
+      "keyEvents": [
+        {
+          "name": "ShellOutRig",
+          "normalizedTime": 0.076
+        },
+        {
+          "name": "ShellIn",
+          "normalizedTime": 0.307
+        },
+        {
+          "name": "ShellInserted",
+          "normalizedTime": 0.579
+        }
+      ]
+    },
+    {
+      "state": "MK SHELL IN 2",
+      "clip": "mk_shell_in",
+      "lengthSec": 1.0,
+      "keyEvents": [
+        {
+          "name": "ShellOutRig",
+          "normalizedTime": 0.076
+        },
+        {
+          "name": "ShellIn",
+          "normalizedTime": 0.307
+        },
+        {
+          "name": "ShellInserted",
+          "normalizedTime": 0.579
+        }
+      ]
+    },
+    {
+      "state": "MK RELOAD END",
+      "clip": "mk_reload_end",
+      "lengthSec": 0.333,
+      "keyEvents": [
+        {
+          "name": "HandOn",
+          "normalizedTime": 0.635
+        }
+      ]
+    },
+    {
+      "state": "GRIP TO WEAPON",
+      "clip": "mk_switch_in",
+      "lengthSec": 0.6,
+      "keyEvents": [
+        {
+          "name": "HandOn",
+          "normalizedTime": 0.8
+        }
+      ]
+    },
+    {
+      "state": "PATROL OUT",
+      "clip": "mk_switch_in",
+      "lengthSec": 0.6,
+      "keyEvents": []
+    },
+    {
+      "state": "WEAPON TO GRIP",
+      "clip": "mk_switch_out",
+      "lengthSec": 0.5,
+      "keyEvents": [
+        {
+          "name": "HandOff",
+          "normalizedTime": 0.2
+        }
+      ]
+    },
+    {
+      "state": "PATROL IN",
+      "clip": "mk_switch_out",
+      "lengthSec": 0.5,
+      "keyEvents": []
+    },
+    {
+      "state": "IDLE WEAPON",
+      "clip": "mk_idle",
+      "lengthSec": 1.0,
+      "keyEvents": []
+    },
+    {
+      "state": "ILDE GRIP",
+      "clip": "mk_idle_rifle",
+      "lengthSec": 1.0,
+      "keyEvents": []
+    },
+    {
+      "state": "PATROL",
+      "clip": "mk_idle_rifle",
+      "lengthSec": 1.0,
+      "keyEvents": []
+    },
+    {
+      "state": "FIRE",
+      "clip": "mk_fire",
+      "lengthSec": 0.125,
+      "keyEvents": [
+        {
+          "name": "Trigger",
+          "normalizedTime": 0.005
+        }
+      ]
+    },
+    {
+      "state": "CHECK",
+      "clip": "mk_check",
+      "lengthSec": 1.6,
+      "keyEvents": [
+        {
+          "name": "PumpBack",
+          "normalizedTime": 0.15
+        },
+        {
+          "name": "PumpForward",
+          "normalizedTime": 0.75
+        }
+      ]
+    },
+    {
+      "state": "CHECK EMPTY",
+      "clip": "mk_check",
+      "lengthSec": 1.6,
+      "keyEvents": [
+        {
+          "name": "PumpBack",
+          "normalizedTime": 0.15
+        },
+        {
+          "name": "PumpForward",
+          "normalizedTime": 0.75
+        }
+      ]
+    },
+    {
+      "state": "CHECK SHELL",
+      "clip": "mk_check",
+      "lengthSec": 1.6,
+      "keyEvents": [
+        {
+          "name": "PumpBack",
+          "normalizedTime": 0.15
+        },
+        {
+          "name": "PumpForward",
+          "normalizedTime": 0.75
+        }
+      ]
+    },
+    {
+      "state": "LOOK",
+      "clip": "mk_look",
+      "lengthSec": 3.267,
+      "keyEvents": []
+    },
+    {
+      "state": "OPEN INVENTORY",
+      "clip": "mk_hands_out",
+      "lengthSec": 0.667,
+      "keyEvents": []
+    },
+    {
+      "state": "CLOSE INVENTORY",
+      "clip": "mk_hands_in",
+      "lengthSec": 0.667,
+      "keyEvents": []
+    },
+    {
+      "state": "INNVENTORY",
+      "clip": "mk_hands_off",
+      "lengthSec": 0.0333,
+      "keyEvents": []
+    },
+    {
+      "state": "LOAD ONE",
+      "clip": "mk_load_one",
+      "lengthSec": 3.7,
+      "keyEvents": [
+        {
+          "name": "ShellOutRig",
+          "normalizedTime": 0.385
+        },
+        {
+          "name": "ShellIn",
+          "normalizedTime": 0.654
+        }
+      ]
+    },
+    {
+      "state": "RELOAD",
+      "clip": "mk_load_one",
+      "lengthSec": 3.7,
+      "keyEvents": [
+        {
+          "name": "ShellOutRig",
+          "normalizedTime": 0.385
+        },
+        {
+          "name": "ShellIn",
+          "normalizedTime": 0.654
+        }
+      ]
+    },
+    {
+      "state": "DISCHARGE",
+      "clip": "mk_discharge",
+      "lengthSec": 3.7,
+      "keyEvents": [
+        {
+          "name": "PumpBack",
+          "normalizedTime": 0.45
+        },
+        {
+          "name": "PumpForward",
+          "normalizedTime": 0.7
+        }
+      ]
+    },
+    {
+      "state": "DISCHARGE INV",
+      "clip": "mk_discharge",
+      "lengthSec": 3.7,
+      "keyEvents": [
+        {
+          "name": "PumpBack",
+          "normalizedTime": 0.45
+        },
+        {
+          "name": "PumpForward",
+          "normalizedTime": 0.7
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,378 @@
+{
+  "schema_version": 2,
+  "alignment": {
+    "node": "mk_mount_point",
+    "target_mm": [
+      0.05,
+      -126.2,
+      -35.2
+    ],
+    "target_euler_deg": [
+      0,
+      0,
+      0
+    ],
+    "tolerance_mm": 0.5,
+    "tolerance_deg": 0.1
+  },
+  "_note": "遊戲資產來自 AssetRipper Primary Content 的 GLB（見 docs/asset-extraction.md）。長度單位為 mm；槍口方向是 Blender -Y。870 的彈倉管是機匣 mesh 的一部分，所以 mag_tube 截的是機匣 mesh；870 本體沒有槍托與握把物件（在 mod_stock 上的獨立零件），remove_objects 只移除遊戲原本的 LOD1，由管線重新產生。",
+  "units": {
+    "scene_unit_to_mm": 1000
+  },
+  "inputs": [
+    {
+      "role": "receiver",
+      "path": "../../assets_src/extracted/primary/Assets/Content/Weapons/m870/weapon_remington_model_870_12g_model.glb"
+    },
+    {
+      "role": "barrel",
+      "path": "../../assets_src/extracted/primary/Assets/Content/Items/mods/barrels/barrel_870_extra_barrel_355mm.glb"
+    },
+    {
+      "role": "mag_cap",
+      "path": "../../assets_src/extracted/primary/Assets/Content/Items/mods/magazines/mag_870_remington_magazie_cap_12g_4.glb"
+    },
+    {
+      "role": "m203",
+      "path": "../../assets_src/extracted/primary/Assets/Content/Weapons/m203/launcher_ar15_colt_m203_40x46_model.glb"
+    },
+    {
+      "role": "bracket_adapter",
+      "path": "../../art/authored/export/bracket_adapter.fbx",
+      "source": "authored"
+    },
+    {
+      "role": "forend",
+      "path": "../../art/authored/export/forend.fbx",
+      "source": "authored"
+    },
+    {
+      "role": "rear_cap",
+      "path": "../../art/authored/export/rear_cap.fbx",
+      "source": "authored"
+    },
+    {
+      "role": "muzzle_ring",
+      "path": "../../art/authored/export/muzzle_ring.fbx",
+      "source": "authored"
+    }
+  ],
+  "remove_objects": [
+    "weapon_remington_model_870_12g_LOD1",
+    "barrel_870_extra_barrel_355mm_LOD1",
+    "mag_870_remington_magazie_cap_12g_4_LOD1"
+  ],
+  "attach": [
+    {
+      "child": "barrel_870_extra_barrel_355mm",
+      "parent": "weapon",
+      "snap_to": "mod_barrel",
+      "snap_rotation": false
+    },
+    {
+      "child": "mag_870_remington_magazie_cap_12g_4",
+      "parent": "weapon",
+      "snap_to": "mod_magazine",
+      "snap_rotation": false
+    },
+    {
+      "child": "mk_bracket_adapter",
+      "parent": "weapon",
+      "snap_to": "mod_mount",
+      "snap_rotation": false
+    },
+    {
+      "child": "mk_forend",
+      "parent": "weapon",
+      "snap_to": "mod_handguard",
+      "snap_rotation": false
+    },
+    {
+      "child": "mk_rear_cap",
+      "parent": "weapon",
+      "snap_to": "mod_stock",
+      "snap_rotation": false
+    },
+    {
+      "child": "mk_muzzle_ring",
+      "parent": "weapon",
+      "snap_to": "mod_magazine",
+      "snap_rotation": false
+    }
+  ],
+  "cuts": [
+    {
+      "name": "barrel",
+      "_note": "真實 Masterkey 槍管 240mm，從機匣前端（槍管插槽節點）往前量。",
+      "object": "barrel_870_extra_barrel_355mm_LOD0",
+      "axis": "Y",
+      "direction": -1,
+      "origin": {
+        "node": "mod_barrel"
+      },
+      "keep_length_mm": 240,
+      "cap": "bridge",
+      "move_nodes_to_end": [
+        "fireport",
+        "muzzleflash_000"
+      ],
+      "tolerance_mm": 0.5
+    },
+    {
+      "name": "mag_tube",
+      "_note": "3 發 70mm 彈＋推彈板的估計值 245mm，依參考照片校準。從 mod_barrel 量：彈倉第一發 patron_001 就在這個位置。管尖的蓋子跟著新管尖走；mod_magazine 不移動，因為 patron_001 是它的子節點。",
+      "object": "weapon_remington_model_870_12g_LOD0",
+      "axis": "Y",
+      "direction": -1,
+      "origin": {
+        "node": "mod_barrel"
+      },
+      "keep_length_mm": 245,
+      "cap": "fill",
+      "move_nodes_to_end": [
+        "mag_870_remington_magazie_cap_12g_4"
+      ],
+      "tolerance_mm": 0.5
+    },
+    {
+      "name": "pump_bars",
+      "_note": "泵動連桿止於護木內（照片：護木前端距槍口 34mm）。",
+      "object": "weapon_remington_model_870_12g_bolt_LOD0",
+      "axis": "Y",
+      "direction": -1,
+      "origin": {
+        "node": "mod_barrel"
+      },
+      "keep_length_mm": 205,
+      "cap": "none",
+      "tolerance_mm": 0.5
+    }
+  ],
+  "required_nodes": [
+    "weapon",
+    "fireport",
+    "shellport",
+    "patron_in_weapon",
+    "mod_barrel",
+    "mod_magazine",
+    "mk_mount_point",
+    "mk_forend_attach",
+    "mk_rear_cap_attach",
+    "mk_muzzle_ring_attach"
+  ],
+  "lod_objects": [
+    "weapon_remington_model_870_12g_LOD0",
+    "barrel_870_extra_barrel_355mm_LOD0",
+    "mag_870_remington_magazie_cap_12g_4_LOD0",
+    "mk_bracket_adapter",
+    "mk_forend",
+    "mk_rear_cap",
+    "mk_muzzle_ring"
+  ],
+  "lods": [
+    {
+      "suffix": "_LOD1",
+      "ratio": 0.5
+    },
+    {
+      "suffix": "_LOD2",
+      "ratio": 0.2
+    }
+  ],
+  "node_frames": {
+    "axis": "X",
+    "angle_deg": 90,
+    "_note": "AssetRipper GLB 的網格相對自己的節點轉了 90 度，遊戲節點（patron_in_weapon、shellport、手部等）因此比原版 prefab 少轉 90 度，彈膛裡的子彈直立穿出機匣。匯出前把遊戲來源的空節點繞自身 X 轉 +90 度，與原版的差 ≤ 0.02 度。"
+  },
+  "strip_rig": {
+    "forbid": [
+      "aim_camera", "mod_*", "Camera_animated", "Weapon_root", "Weapon_root_anim", "weapon",
+      "weapon_*_marker", "Base Human*", "Bend_Goal_*", "prop", "prop_*", "patron_0*",
+      "smokeport", "extractor_smoke"
+    ],
+    "keep": ["Base HumanLPalm", "Bend_Goal_Left",
+             "Base HumanLDigit11", "Base HumanLDigit12", "Base HumanLDigit13",
+             "Base HumanLDigit21", "Base HumanLDigit22", "Base HumanLDigit23",
+             "Base HumanLDigit31", "Base HumanLDigit32", "Base HumanLDigit33",
+             "Base HumanLDigit41", "Base HumanLDigit42", "Base HumanLDigit43",
+             "Base HumanLDigit51", "Base HumanLDigit52", "Base HumanLDigit53"],
+    "_note_digits": "保留 870 的左手手指節點（掛在 Base HumanLPalm 下）。原生 M203 的 launcher 動作以這些節點驅動支撐手手指（m203 clip 綁定 Base HumanLPalm/Base HumanLDigit*），Masterkey 的自製動作也要驅動它們；名稱與原生相同，遊戲依名稱對應。",
+    "_note": "receiver 來源是整個 870 GLB，帶著 870 的武器骨架。遊戲會在整把槍的階層依名稱找這些節點：主槍沒有瞄具時以深度優先找第一個 aim_camera（AC/EFT.Animations/ProceduralWeaponAnimation.cs:1362），結果 M4 開鏡用了 Masterkey 裡 870 的 aim_camera，槍舉到頭頂。照原生 M203 的節點結構清掉：只保留左手 IK 需要的 Bend_Goal_Left 與 Base HumanLPalm（加 15 個手指節點；launcher 動作驅動它們，PrefabBuilder 在手掌加 GripPose）。870 槍管帶來的 mod_aim_camera 也移除（位置只高出 Masterkey 槍管 18 mm，遊戲把它對到鏡頭，整把槍被抬到頭上）；launcher 模式的瞄準點改由 Unity 以原生 M203 的位置建立（開鏡平時用主槍瞄具，這個節點是 Firing 群組失效時的備援）。weapon_trigger 等原生 M203 也有的名稱保留。"
+  },
+  "export": {
+    "path": "../../assets_src/built/masterkey.fbx",
+    "axis_forward": "-Z",
+    "axis_up": "Y",
+    "global_scale": 1.0
+  },
+  "report_path": "../../assets_src/built/build_report.json",
+  "m203_extract": {
+    "_note": "cap_islands 取保留部分沒有使用的 UV 區域，每個物件各自量測。",
+    "source_role": "m203",
+    "method": "planes",
+    "keep": [
+      "launcher_ar15_colt_m203_40x46_LOD0",
+      "launcher_ar15_colt_m203_40x46_LOD1"
+    ],
+    "planes": [
+      {
+        "point_mm": [
+          0,
+          0,
+          -35.2
+        ],
+        "normal": [
+          0,
+          0,
+          -1
+        ]
+      },
+      {
+        "point_mm": [
+          0,
+          8.08,
+          0
+        ],
+        "normal": [
+          0,
+          1,
+          0
+        ]
+      }
+    ],
+    "cap_islands": {
+      "launcher_ar15_colt_m203_40x46_LOD0": [
+        [
+          0.0,
+          0.0,
+          0.24,
+          0.24
+        ],
+        [
+          0.24,
+          0.0,
+          0.48,
+          0.24
+        ]
+      ],
+      "launcher_ar15_colt_m203_40x46_LOD1": [
+        [
+          0.0,
+          0.34,
+          1.0,
+          0.44
+        ],
+        [
+          0.0,
+          0.44,
+          1.0,
+          0.52
+        ]
+      ]
+    },
+    "exclusion_zones": [
+      {
+        "name": "m203_tube",
+        "kind": "cylinder",
+        "center_mm": [
+          0,
+          -193,
+          -55.3
+        ],
+        "axis": "Y",
+        "radius_mm": 20,
+        "length_mm": 294
+      },
+      {
+        "name": "m203_receiver",
+        "kind": "box",
+        "center_mm": [
+          0,
+          -3,
+          -67.8
+        ],
+        "size_mm": [
+          80,
+          86,
+          65
+        ]
+      }
+    ],
+    "expected_bbox_mm": [
+      42.89,
+      282.49,
+      49.71
+    ],
+    "bbox_tolerance_mm": 1,
+    "interface": {
+      "node": "mk_bracket_interface",
+      "point_mm": [
+        0.05,
+        -126.2,
+        -35.2
+      ],
+      "normal": [
+        0,
+        0,
+        -1
+      ]
+    }
+  },
+  "renders": {
+    "out_dir": "../../assets_src/built/renders",
+    "px_per_mm": 2,
+    "views": [
+      "side",
+      "top"
+    ]
+  },
+  "uv_caps": [
+    {
+      "cut": "barrel",
+      "island_rect": [
+        0.895,
+        0.02,
+        0.995,
+        0.98
+      ],
+      "texel_ref_object": "barrel_870_extra_barrel_355mm_LOD0"
+    },
+    {
+      "cut": "mag_tube",
+      "island_rect": [
+        0.02,
+        0.12,
+        0.74,
+        0.46
+      ],
+      "texel_ref_object": "weapon_remington_model_870_12g_LOD0"
+    }
+  ],
+  "colliders": {
+    "source_pattern": "col_*",
+    "output_suffix": "",
+    "max_tris": 64
+  },
+  "reference_checks": {
+    "overall_length": {
+      "measure": "overall_length",
+      "target_mm": 464,
+      "tolerance_mm": 2
+    },
+    "overall_height": {
+      "measure": "overall_height",
+      "target_mm": 149.3,
+      "tolerance_mm": 2
+    },
+    "muzzle_ring": {
+      "measure": "object_length:mk_muzzle_ring",
+      "target_mm": 24,
+      "tolerance_mm": 0.5
+    },
+    "forend": {
+      "measure": "object_length:mk_forend",
+      "target_mm": 105,
+      "tolerance_mm": 0.5
+    }
+  }
+}

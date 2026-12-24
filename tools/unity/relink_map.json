@@ -1,0 +1,163 @@
+{
+  "mainAsset": "masterkey_underbarrel.prefab",
+  "copyComponents": {
+    "gameKey": "assets/content/weapons/m203/launcher_ar15_colt_m203_40x46_container.bundle",
+    "sourceObject": "launcher_ar15_colt_m203_40x46_container",
+    "targetObject": "masterkey_underbarrel",
+    "keep": [
+      "_originalAnimatorController",
+      "_weaponObject",
+      "_weaponObjectSimple"
+    ],
+    "overrides": [
+      {
+        "script": "WeaponSoundPlayer",
+        "gameKey": "assets/content/weapons/m870/weapon_remington_model_870_12g_container.bundle",
+        "sourceObject": "weapon_remington_model_870_12g_container"
+      }
+    ]
+  },
+  "authoredShader": {
+    "gameKey": "assets/content/weapons/m870/client_assets.bundle",
+    "material": "weapon_remington_model_870_12g_LOD0",
+    "materials": [
+      "mk_metal",
+      "mk_anodized",
+      "mk_polymer"
+    ]
+  },
+  "bundles": [
+    {
+      "placeholder": "placeholder_m203_assets.bundle",
+      "gameKey": "assets/content/weapons/m203/client_assets.bundle",
+      "assets": {
+        "launcher_ar15_colt_m203_40x46_LOD0": {
+          "type": "Material",
+          "name": "launcher_ar15_colt_m203_40x46_LOD0"
+        },
+        "launcher_ar15_colt_m203_40x46_LOD1": {
+          "type": "Material",
+          "name": "launcher_ar15_colt_m203_40x46_LOD1"
+        },
+        "m203_100m": {
+          "type": "AnimationClip",
+          "name": "m203_100m"
+        },
+        "m203_150m": {
+          "type": "AnimationClip",
+          "name": "m203_150m"
+        },
+        "m203_200m": {
+          "type": "AnimationClip",
+          "name": "m203_200m"
+        },
+        "m203_250m": {
+          "type": "AnimationClip",
+          "name": "m203_250m"
+        },
+        "m203_300m": {
+          "type": "AnimationClip",
+          "name": "m203_300m"
+        },
+        "m203_400m": {
+          "type": "AnimationClip",
+          "name": "m203_400m"
+        },
+        "m203_ammo_in_inv": {
+          "type": "AnimationClip",
+          "name": "m203_ammo_in_inv"
+        },
+        "m203_ammo_in_wpn": {
+          "type": "AnimationClip",
+          "name": "m203_ammo_in_wpn"
+        },
+        "m203_ammo_out_inv": {
+          "type": "AnimationClip",
+          "name": "m203_ammo_out_inv"
+        },
+        "m203_ammo_out_wpn": {
+          "type": "AnimationClip",
+          "name": "m203_ammo_out_wpn"
+        },
+        "m203_check": {
+          "type": "AnimationClip",
+          "name": "m203_check"
+        },
+        "m203_check_empty": {
+          "type": "AnimationClip",
+          "name": "m203_check_empty"
+        },
+        "m203_check_shell": {
+          "type": "AnimationClip",
+          "name": "m203_check_shell"
+        },
+        "m203_fire": {
+          "type": "AnimationClip",
+          "name": "m203_fire"
+        },
+        "m203_grip_to_weapon_mode": {
+          "type": "AnimationClip",
+          "name": "m203_grip_to_weapon_mode"
+        },
+        "m203_hands_in": {
+          "type": "AnimationClip",
+          "name": "m203_hands_in"
+        },
+        "m203_hands_off": {
+          "type": "AnimationClip",
+          "name": "m203_hands_off"
+        },
+        "m203_hands_out": {
+          "type": "AnimationClip",
+          "name": "m203_hands_out"
+        },
+        "m203_idle_grip_mode": {
+          "type": "AnimationClip",
+          "name": "m203_idle_grip_mode"
+        },
+        "m203_idle_weapon_mode": {
+          "type": "AnimationClip",
+          "name": "m203_idle_weapon_mode"
+        },
+        "m203_look": {
+          "type": "AnimationClip",
+          "name": "m203_look"
+        },
+        "m203_weapon_to_grip_mode": {
+          "type": "AnimationClip",
+          "name": "m203_weapon_to_grip_mode"
+        }
+      }
+    },
+    {
+      "placeholder": "placeholder_m870_assets.bundle",
+      "gameKey": "assets/content/weapons/m870/client_assets.bundle",
+      "assets": {
+        "weapon_remington_model_870_12g_LOD0": {
+          "type": "Material",
+          "name": "weapon_remington_model_870_12g_LOD0"
+        }
+      }
+    },
+    {
+      "placeholder": "placeholder_barrel.bundle",
+      "gameKey": "assets/content/items/mods/barrels/barrel_870_extra_barrel_355mm.bundle",
+      "assets": {
+        "barrel_870_extra_barrel_355mm_LOD0": {
+          "type": "Material",
+          "name": "barrel_870_extra_barrel_355mm_LOD0"
+        }
+      }
+    },
+    {
+      "placeholder": "placeholder_mag_cap.bundle",
+      "gameKey": "assets/content/items/mods/magazines/mag_870_remington_magazie_cap_12g_4.bundle",
+      "assets": {
+        "mag_870_remington_magazie_cap_12g_4_LOD0": {
+          "type": "Material",
+          "name": "mag_870_remington_magazie_cap_12g_4_LOD0"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# prefab 用到的遊戲腳本（M203 與 870 的 container prefab 都是這 5 個）。
+WeaponPrefab
+WeaponSoundPlayer
+PreviewPivot
+MuzzleManager
+EFT.ShellExtractionData
+# launcher 模式的武器骨架節點（`EFT/Player.cs:26565`），M203 放在 Weapon_anim_override。
+CommonAssets.Scripts.AlternativePropBone
+# 自建 launcher controller：state 上的事件元件與事件資料。
+AnimationEventSystem.AnimationEventsStateBehaviour
+AnimationEventSystem.AnimatorControllerStaticData
+DefaultNamespace.LayerWeightStateController
+# launcher 模式的左手 IK 目標是 GripPose（GripType UnderbarrelWeapon），M203 掛在 Base HumanLPalm（`EFT/Player.cs:26597-26614`）。
+GripPose

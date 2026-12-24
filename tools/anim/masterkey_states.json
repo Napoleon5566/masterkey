@@ -1,0 +1,836 @@
+{
+  "_comment": "Masterkey 自己的手部層狀態。本專案的設計資料，不含遊戲資產。controller_spec.py 併入 AnimControllerSpec.json；client 的 MasterkeyAnim 與此相同（Logic 測試比對）。聲音名稱來自 870 的 WeaponSoundPlayer（relink_map.json overrides），標準化時間：裝填沿用 870 RELOAD START／IN／END，泵動自訂。marks 不是動畫事件（遊戲收到不認得的事件會記 FATAL，AC/AnimationControllerEventsTable.cs:125），由 client 讀 state 進度判斷。",
+  "layer": "Hands",
+  "idleState": "IDLE WEAPON",
+  "parameters": [
+    "MK_Pump",
+    "MK_PumpAds",
+    "MK_ReloadStart",
+    "MK_ShellIn",
+    "MK_Cancel"
+  ],
+  "states": [
+    {
+      "name": "MK PUMP",
+      "clip": "mk_pump",
+      "lengthSec": 0.8,
+      "placeholder": "m203_fire",
+      "layerWeightFrom": null,
+      "layerWeight": {
+        "_comment": "收槍期間第 2 層權重為 0，否則瞄具距離層蓋掉 Weapon_anim_override，收槍不生效。2026-11-16 泵動 0.8 秒：收槍 0～0.275 收到底、0.75～1 放回。",
+        "start": 1,
+        "end": 1,
+        "keys": [
+          [
+            0.0,
+            1
+          ],
+          [
+            0.08,
+            0
+          ],
+          [
+            0.92,
+            0
+          ],
+          [
+            1.0,
+            1
+          ]
+        ]
+      },
+      "events": [
+        {
+          "name": "Sound",
+          "param": "PumpBack",
+          "normalizedTime": 0.275
+        },
+        {
+          "name": "Sound",
+          "param": "PumpForward",
+          "normalizedTime": 0.481
+        }
+      ],
+      "marks": [
+        {
+          "name": "EjectCasing",
+          "normalizedTime": 0.447
+        },
+        {
+          "name": "PumpCommitted",
+          "normalizedTime": 0.653
+        }
+      ],
+      "transitions": [
+        {
+          "to": "IDLE WEAPON",
+          "trigger": "MK_Cancel",
+          "hasExitTime": false,
+          "exitTime": 0,
+          "duration": 0.1
+        },
+        {
+          "to": "IDLE WEAPON",
+          "trigger": null,
+          "hasExitTime": true,
+          "exitTime": 1,
+          "duration": 0.1
+        }
+      ]
+    },
+    {
+      "_comment": "開鏡時的泵動：不收槍、不降第 2 層，瞄準鏡不動；手伸到可達處，護木往後拉時滑進手裡。事件、時間點與 MK PUMP 相同。",
+      "name": "MK PUMP ADS",
+      "clip": "mk_pump_ads",
+      "lengthSec": 0.8,
+      "placeholder": "m203_fire",
+      "layerWeightFrom": null,
+      "events": [
+        {
+          "name": "Sound",
+          "param": "PumpBack",
+          "normalizedTime": 0.275
+        },
+        {
+          "name": "Sound",
+          "param": "PumpForward",
+          "normalizedTime": 0.481
+        }
+      ],
+      "marks": [
+        {
+          "name": "EjectCasing",
+          "normalizedTime": 0.447
+        },
+        {
+          "name": "PumpCommitted",
+          "normalizedTime": 0.653
+        }
+      ],
+      "transitions": [
+        {
+          "to": "IDLE WEAPON",
+          "trigger": "MK_Cancel",
+          "hasExitTime": false,
+          "exitTime": 0,
+          "duration": 0.1
+        },
+        {
+          "to": "IDLE WEAPON",
+          "trigger": null,
+          "hasExitTime": true,
+          "exitTime": 1,
+          "duration": 0.1
+        }
+      ]
+    },
+    {
+      "name": "MK RELOAD START",
+      "clip": "mk_reload_start",
+      "lengthSec": 0.667,
+      "placeholder": "m203_weapon_to_grip_mode",
+      "layerWeightFrom": "WEAPON TO GRIP",
+      "events": [
+        {
+          "name": "Sound",
+          "param": "HandOff",
+          "normalizedTime": 0.116
+        }
+      ],
+      "marks": [],
+      "transitions": [
+        {
+          "to": "MK RELOAD END",
+          "trigger": "MK_Cancel",
+          "hasExitTime": false,
+          "exitTime": 0,
+          "duration": 0.1
+        },
+        {
+          "to": "MK SHELL IN",
+          "trigger": null,
+          "hasExitTime": true,
+          "exitTime": 1,
+          "duration": 0.05
+        }
+      ]
+    },
+    {
+      "name": "MK SHELL IN",
+      "clip": "mk_shell_in",
+      "lengthSec": 1.0,
+      "placeholder": "m203_idle_grip_mode",
+      "layerWeightFrom": null,
+      "events": [
+        {
+          "name": "Sound",
+          "param": "ShellOutRig",
+          "normalizedTime": 0.076
+        },
+        {
+          "name": "Sound",
+          "param": "ShellIn",
+          "normalizedTime": 0.307
+        }
+      ],
+      "marks": [
+        {
+          "name": "ShellInserted",
+          "normalizedTime": 0.579
+        }
+      ],
+      "transitions": [
+        {
+          "to": "MK PUMP",
+          "trigger": "MK_Pump",
+          "hasExitTime": true,
+          "exitTime": 0.95,
+          "duration": 0.12
+        },
+        {
+          "to": "MK PUMP ADS",
+          "trigger": "MK_PumpAds",
+          "hasExitTime": true,
+          "exitTime": 0.95,
+          "duration": 0.12
+        },
+        {
+          "to": "MK SHELL IN 2",
+          "trigger": "MK_ShellIn",
+          "hasExitTime": true,
+          "exitTime": 0.95,
+          "duration": 0.05
+        },
+        {
+          "to": "MK RELOAD END",
+          "trigger": "MK_Cancel",
+          "hasExitTime": false,
+          "exitTime": 0,
+          "duration": 0.1
+        },
+        {
+          "to": "MK RELOAD END",
+          "trigger": null,
+          "hasExitTime": true,
+          "exitTime": 1,
+          "duration": 0.05
+        }
+      ]
+    },
+    {
+      "_comment": "與 MK SHELL IN 相同，下一發輪流播放。不能自我轉換：每個狀態只有一個事件元件、只記一個上次進度，自我轉換時新舊兩輪交替更新，聲音事件重複觸發（AC/AnimationEventSystem/AnimationEventsContainer.cs:170-225）。",
+      "name": "MK SHELL IN 2",
+      "clip": "mk_shell_in",
+      "lengthSec": 1.0,
+      "placeholder": "m203_idle_grip_mode",
+      "layerWeightFrom": null,
+      "events": [
+        {
+          "name": "Sound",
+          "param": "ShellOutRig",
+          "normalizedTime": 0.076
+        },
+        {
+          "name": "Sound",
+          "param": "ShellIn",
+          "normalizedTime": 0.307
+        }
+      ],
+      "marks": [
+        {
+          "name": "ShellInserted",
+          "normalizedTime": 0.579
+        }
+      ],
+      "transitions": [
+        {
+          "to": "MK PUMP",
+          "trigger": "MK_Pump",
+          "hasExitTime": true,
+          "exitTime": 0.95,
+          "duration": 0.12
+        },
+        {
+          "to": "MK PUMP ADS",
+          "trigger": "MK_PumpAds",
+          "hasExitTime": true,
+          "exitTime": 0.95,
+          "duration": 0.12
+        },
+        {
+          "to": "MK SHELL IN",
+          "trigger": "MK_ShellIn",
+          "hasExitTime": true,
+          "exitTime": 0.95,
+          "duration": 0.05
+        },
+        {
+          "to": "MK RELOAD END",
+          "trigger": "MK_Cancel",
+          "hasExitTime": false,
+          "exitTime": 0,
+          "duration": 0.1
+        },
+        {
+          "to": "MK RELOAD END",
+          "trigger": null,
+          "hasExitTime": true,
+          "exitTime": 1,
+          "duration": 0.05
+        }
+      ]
+    },
+    {
+      "name": "MK RELOAD END",
+      "clip": "mk_reload_end",
+      "lengthSec": 0.333,
+      "placeholder": "m203_grip_to_weapon_mode",
+      "layerWeightFrom": "GRIP TO WEAPON",
+      "events": [
+        {
+          "name": "Sound",
+          "param": "HandOn",
+          "normalizedTime": 0.635
+        }
+      ],
+      "marks": [],
+      "transitions": [
+        {
+          "to": "MK PUMP",
+          "trigger": "MK_Pump",
+          "hasExitTime": false,
+          "exitTime": 0,
+          "duration": 0.12
+        },
+        {
+          "to": "MK PUMP ADS",
+          "trigger": "MK_PumpAds",
+          "hasExitTime": false,
+          "exitTime": 0,
+          "duration": 0.12
+        },
+        {
+          "to": "MK RELOAD START",
+          "trigger": "MK_ReloadStart",
+          "hasExitTime": false,
+          "exitTime": 0,
+          "duration": 0.05
+        },
+        {
+          "to": "IDLE WEAPON",
+          "trigger": null,
+          "hasExitTime": true,
+          "exitTime": 1,
+          "duration": 0.05
+        }
+      ]
+    }
+  ],
+  "maskPaths": {
+    "_comment": "自製 clip 驅動的節點（相對模型根）。手部層的遮罩照抄遊戲 M203（只有 M203 的路徑），不列進去的路徑會被濾掉、畫面不動。手部層啟用，其他層照 M203 的做法列為停用。AnimControllerBuilder 檢查自製 clip 的每條路徑都在手部層遮罩內。",
+    "root": "weapon_remington_model_870_12g_model",
+    "nodes": [
+      "Base HumanLPalm",
+      "Base HumanLPalm/Base HumanLDigit11",
+      "Base HumanLPalm/Base HumanLDigit11/Base HumanLDigit12",
+      "Base HumanLPalm/Base HumanLDigit11/Base HumanLDigit12/Base HumanLDigit13",
+      "Base HumanLPalm/Base HumanLDigit21",
+      "Base HumanLPalm/Base HumanLDigit21/Base HumanLDigit22",
+      "Base HumanLPalm/Base HumanLDigit21/Base HumanLDigit22/Base HumanLDigit23",
+      "Base HumanLPalm/Base HumanLDigit31",
+      "Base HumanLPalm/Base HumanLDigit31/Base HumanLDigit32",
+      "Base HumanLPalm/Base HumanLDigit31/Base HumanLDigit32/Base HumanLDigit33",
+      "Base HumanLPalm/Base HumanLDigit41",
+      "Base HumanLPalm/Base HumanLDigit41/Base HumanLDigit42",
+      "Base HumanLPalm/Base HumanLDigit41/Base HumanLDigit42/Base HumanLDigit43",
+      "Base HumanLPalm/Base HumanLDigit51",
+      "Base HumanLPalm/Base HumanLDigit51/Base HumanLDigit52",
+      "Base HumanLPalm/Base HumanLDigit51/Base HumanLDigit52/Base HumanLDigit53",
+      "Bend_Goal_Left",
+      "mk_forend",
+      "weapon_bolt"
+    ]
+  },
+  "weaponMotion": {
+    "_comment": "自製 clip 加上 M203 原生動作的武器晃動（Weapon_anim_override），建置時由 merge_weapon_motion.py 從 assets_src 讀取並依長度縮放。擊發沒有（後座是程序化的）。",
+    "mk_switch_in": "m203_grip_to_weapon_mode",
+    "mk_switch_out": "m203_weapon_to_grip_mode",
+    "mk_look": "m203_look",
+    "mk_hands_out": "m203_hands_out",
+    "mk_hands_in": "m203_hands_in",
+    "mk_hands_off": "m203_hands_off"
+  },
+  "weaponPull": {
+    "_comment": "護木超出支撐手可達範圍（108%，上限約 85%）。泵動與檢查時把整把槍往後下收（Weapon_anim_override，launcher 模式下遊戲每幀以它定位整把槍），讓護木進入可達範圍。keys：[標準化時間, x, y, z]，下掛根座標 mm（+z 槍口、+y 上），由 merge_weapon_motion.py 換成 Weapon_anim_override 的本地座標。",
+    "mk_pump": [
+      [
+        0.0,
+        0,
+        0,
+        0
+      ],
+      [
+        0.275,
+        0,
+        0,
+        -140
+      ],
+      [
+        0.75,
+        0,
+        0,
+        -140
+      ],
+      [
+        1.0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "mk_check": [
+      [
+        0.0,
+        0,
+        0,
+        0
+      ],
+      [
+        0.12,
+        0,
+        0,
+        -65
+      ],
+      [
+        0.9,
+        0,
+        0,
+        -65
+      ],
+      [
+        1.0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "mk_discharge": [
+      [
+        0.0,
+        0,
+        0,
+        0
+      ],
+      [
+        0.3,
+        0,
+        0,
+        -140
+      ],
+      [
+        0.85,
+        0,
+        0,
+        -140
+      ],
+      [
+        1.0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "weaponRest": {
+    "_comment": "只把 Weapon_anim_override 固定在原點的自製 clip（merge_weapon_motion.py 產生，沒有 Blender 動作）。值為長度（秒）。",
+    "mk_sight": 0.0333
+  },
+  "replace": [
+    {
+      "_comment": "其餘動作：原生 M203 狀態換成 Masterkey 自製 clip。功能事件（IdleStart、LauncherAppeared、FireEnd、StartUtilityOperation、退殼等）保留原標準化時間；Sound 事件換成這裡列的（M203 的聲音名稱不在 870 的 WeaponSoundPlayer 裡，原本就不響）。瞄準握持沒有獨立狀態（launcher 的瞄準是程序化的），用待機；空擊也走 FIRE。沒有自製 clip 時退回原 M203 clip（placeholder）。"
+    },
+    {
+      "state": "GRIP TO WEAPON",
+      "clip": "mk_switch_in",
+      "lengthSec": 0.6,
+      "sounds": [
+        {
+          "param": "HandOn",
+          "normalizedTime": 0.8
+        }
+      ]
+    },
+    {
+      "state": "PATROL OUT",
+      "clip": "mk_switch_in",
+      "lengthSec": 0.6,
+      "sounds": []
+    },
+    {
+      "state": "WEAPON TO GRIP",
+      "clip": "mk_switch_out",
+      "lengthSec": 0.5,
+      "sounds": [
+        {
+          "param": "HandOff",
+          "normalizedTime": 0.2
+        }
+      ]
+    },
+    {
+      "state": "PATROL IN",
+      "clip": "mk_switch_out",
+      "lengthSec": 0.5,
+      "sounds": []
+    },
+    {
+      "state": "IDLE WEAPON",
+      "clip": "mk_idle",
+      "lengthSec": 1.0,
+      "loop": true,
+      "sounds": []
+    },
+    {
+      "_comment": "主槍模式：launcher 的 animator 仍在跑，左手 IK 目標仍是 Masterkey 的握點（GripPose UnderbarrelWeapon 優先），所以要由動作把手掌移到主槍護木（M203 也是這樣做）。"
+    },
+    {
+      "state": "ILDE GRIP",
+      "clip": "mk_idle_rifle",
+      "lengthSec": 1.0,
+      "loop": true,
+      "sounds": []
+    },
+    {
+      "state": "PATROL",
+      "clip": "mk_idle_rifle",
+      "lengthSec": 1.0,
+      "loop": true,
+      "sounds": []
+    },
+    {
+      "state": "FIRE",
+      "clip": "mk_fire",
+      "lengthSec": 0.125,
+      "sounds": [
+        {
+          "param": "Trigger",
+          "normalizedTime": 0.005
+        }
+      ]
+    },
+    {
+      "state": "CHECK",
+      "clip": "mk_check",
+      "lengthSec": 1.6,
+      "sounds": [
+        {
+          "param": "PumpBack",
+          "normalizedTime": 0.15
+        },
+        {
+          "param": "PumpForward",
+          "normalizedTime": 0.75
+        }
+      ]
+    },
+    {
+      "state": "CHECK EMPTY",
+      "clip": "mk_check",
+      "lengthSec": 1.6,
+      "sounds": [
+        {
+          "param": "PumpBack",
+          "normalizedTime": 0.15
+        },
+        {
+          "param": "PumpForward",
+          "normalizedTime": 0.75
+        }
+      ]
+    },
+    {
+      "state": "CHECK SHELL",
+      "clip": "mk_check",
+      "lengthSec": 1.6,
+      "sounds": [
+        {
+          "param": "PumpBack",
+          "normalizedTime": 0.15
+        },
+        {
+          "param": "PumpForward",
+          "normalizedTime": 0.75
+        }
+      ]
+    },
+    {
+      "_comment": "其餘原生狀態：檢視武器與物品欄只保留 M203 的武器晃動，手留在彈匣一帶；拖入、拖出膛內那發改成塞彈與拉一次護木。功能事件（MagIn、AddAmmoInChamber、ShellEject、RemoveShell 等）照原標準化時間，關鍵姿勢對齊它們。RELOAD 由 Masterkey 的逐發裝填取代（FeedReload），照樣換掉以免出現 M203 的手。"
+    },
+    {
+      "state": "LOOK",
+      "clip": "mk_look",
+      "lengthSec": 3.267,
+      "sounds": []
+    },
+    {
+      "state": "OPEN INVENTORY",
+      "clip": "mk_hands_out",
+      "lengthSec": 0.667,
+      "sounds": []
+    },
+    {
+      "state": "CLOSE INVENTORY",
+      "clip": "mk_hands_in",
+      "lengthSec": 0.667,
+      "sounds": []
+    },
+    {
+      "state": "INNVENTORY",
+      "clip": "mk_hands_off",
+      "lengthSec": 0.0333,
+      "sounds": []
+    },
+    {
+      "state": "LOAD ONE",
+      "clip": "mk_load_one",
+      "lengthSec": 3.7,
+      "sounds": [
+        {
+          "param": "ShellOutRig",
+          "normalizedTime": 0.385
+        },
+        {
+          "param": "ShellIn",
+          "normalizedTime": 0.654
+        }
+      ]
+    },
+    {
+      "state": "RELOAD",
+      "clip": "mk_load_one",
+      "lengthSec": 3.7,
+      "sounds": [
+        {
+          "param": "ShellOutRig",
+          "normalizedTime": 0.385
+        },
+        {
+          "param": "ShellIn",
+          "normalizedTime": 0.654
+        }
+      ]
+    },
+    {
+      "state": "DISCHARGE",
+      "clip": "mk_discharge",
+      "lengthSec": 3.7,
+      "sounds": [
+        {
+          "param": "PumpBack",
+          "normalizedTime": 0.45
+        },
+        {
+          "param": "PumpForward",
+          "normalizedTime": 0.7
+        }
+      ],
+      "layerWeight": {
+        "start": 1,
+        "end": 1,
+        "keys": [
+          [
+            0.0,
+            1
+          ],
+          [
+            0.25,
+            0
+          ],
+          [
+            0.9,
+            0
+          ],
+          [
+            1.0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "state": "DISCHARGE INV",
+      "clip": "mk_discharge",
+      "lengthSec": 3.7,
+      "sounds": [
+        {
+          "param": "PumpBack",
+          "normalizedTime": 0.45
+        },
+        {
+          "param": "PumpForward",
+          "normalizedTime": 0.7
+        }
+      ],
+      "layerWeight": {
+        "start": 1,
+        "end": 1,
+        "keys": [
+          [
+            0.0,
+            1
+          ],
+          [
+            0.25,
+            0
+          ],
+          [
+            0.9,
+            0
+          ],
+          [
+            1.0,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "replaceTrees": [
+    {
+      "_comment": "瞄具距離層（Leveling、Sight）的 blend tree：M203 的 6 個距離 clip 在第 2 層只把 Weapon_anim_override 固定在原點，刻度在第 3 層的 levering_bone（Masterkey 沒有）。換成同一個固定 clip（weaponRest），畫面不變。"
+    },
+    {
+      "layer": "Leveling",
+      "state": "SIGHTING RANGE",
+      "clip": "mk_sight",
+      "lengthSec": 0.0333
+    },
+    {
+      "layer": "Sight",
+      "state": "SIGHTING RANGE",
+      "clip": "mk_sight",
+      "lengthSec": 0.0333
+    }
+  ],
+  "entries": [
+    {
+      "from": "IDLE WEAPON",
+      "to": "MK PUMP",
+      "trigger": "MK_Pump",
+      "duration": 0.12
+    },
+    {
+      "from": "IDLE WEAPON",
+      "to": "MK PUMP ADS",
+      "trigger": "MK_PumpAds",
+      "duration": 0.12
+    },
+    {
+      "from": "IDLE WEAPON",
+      "to": "MK RELOAD START",
+      "trigger": "MK_ReloadStart",
+      "duration": 0.05
+    },
+    {
+      "from": "FIRE",
+      "to": "MK PUMP",
+      "trigger": "MK_Pump",
+      "duration": 0.05,
+      "hasExitTime": true,
+      "exitTime": 0.95
+    },
+    {
+      "from": "FIRE",
+      "to": "MK PUMP ADS",
+      "trigger": "MK_PumpAds",
+      "duration": 0.05,
+      "hasExitTime": true,
+      "exitTime": 0.95
+    }
+  ],
+  "transitionTweaks": [
+    {
+      "_comment": "擊發動作結束時手已往護木伸出一部分（mk_fire），擊發後直接進泵動（entries 的 FIRE → MK PUMP）。空擊沒有泵動，擊發回待機的轉換原本 0 秒，手會瞬間跳回彈匣，改為 0.12 秒（固定秒數；原生轉換是比例時間，0.12 × 0.125 秒只有 15 ms，空擊時手 2 幀內彈回，看起來像殘影）。"
+    },
+    {
+      "from": "FIRE",
+      "to": "IDLE WEAPON",
+      "duration": 0.12
+    }
+  ],
+  "actions": {
+    "_comment": "AnimSpec：11 個動作對應的自製 clip、目標時長與必要時間點。沒有列 targetSec 的取狀態長度。tools/anim/anim_spec.py 寫成 unity/.../Editor/AnimSpec.json，PrefabValidator 以 exit 45 檢查。",
+    "list": [
+      {
+        "action": "切入",
+        "clip": "mk_switch_in",
+        "targetSec": 0.6,
+        "requires": []
+      },
+      {
+        "action": "待機握持",
+        "clip": "mk_idle",
+        "targetSec": 1.0,
+        "requires": []
+      },
+      {
+        "action": "瞄準握持",
+        "clip": "mk_idle",
+        "targetSec": 1.0,
+        "requires": []
+      },
+      {
+        "action": "擊發",
+        "clip": "mk_fire",
+        "targetSec": 0.125,
+        "requires": []
+      },
+      {
+        "action": "泵動",
+        "clip": "mk_pump",
+        "targetSec": 0.8,
+        "requires": [
+          "PumpCommitted"
+        ]
+      },
+      {
+        "action": "裝填開始",
+        "clip": "mk_reload_start",
+        "targetSec": 0.667,
+        "requires": []
+      },
+      {
+        "action": "逐發裝填",
+        "clip": "mk_shell_in",
+        "targetSec": 1.0,
+        "requires": [
+          "ShellInserted"
+        ]
+      },
+      {
+        "action": "裝填結束",
+        "clip": "mk_reload_end",
+        "targetSec": 0.333,
+        "requires": []
+      },
+      {
+        "action": "空擊",
+        "clip": "mk_fire",
+        "targetSec": 0.125,
+        "requires": []
+      },
+      {
+        "action": "檢查彈藥",
+        "clip": "mk_check",
+        "targetSec": 1.6,
+        "requires": []
+      },
+      {
+        "action": "切出",
+        "clip": "mk_switch_out",
+        "targetSec": 0.5,
+        "requires": []
+      }
+    ]
+  }
+}

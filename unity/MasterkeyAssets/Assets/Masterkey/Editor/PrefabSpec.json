@@ -1,0 +1,40 @@
+{
+  "fbxPath": "Assets/Masterkey/Models/masterkey.fbx",
+  "prefabPath": "Assets/Content/Weapons/Masterkey/masterkey_underbarrel.prefab",
+  "modelPrefabPath": "Assets/Content/Weapons/Masterkey/masterkey_underbarrel_model.prefab",
+  "bundleFile": "masterkey_underbarrel.bundle",
+  "rootComponents": ["WeaponPrefab", "WeaponSoundPlayer", "PreviewPivot", "MuzzleManager", "EFT.ShellExtractionData"],
+  "requiredNodes": ["fireport", "shellport", "patron_in_weapon", "Base HumanLPalm", "Base HumanLDigit11", "Base HumanLDigit12", "Base HumanLDigit13", "Base HumanLDigit21", "Base HumanLDigit22", "Base HumanLDigit23", "Base HumanLDigit31", "Base HumanLDigit32", "Base HumanLDigit33", "Base HumanLDigit41", "Base HumanLDigit42", "Base HumanLDigit43", "Base HumanLDigit51", "Base HumanLDigit52", "Base HumanLDigit53", "Bend_Goal_Left", "mk_mount_point", "mk_bracket_interface", "ammo_in_weapon", "levering_bone", "Weapon_root_original_position", "Weapon_anim_override", "mod_aim_camera"],
+  "forbiddenNodes": ["aim_camera", "mod_*", "Camera_animated", "Weapon_root", "Weapon_root_anim", "weapon", "weapon_*_marker", "Base Human*", "Bend_Goal_*", "prop", "prop_*", "patron_0*", "smokeport", "extractor_smoke"],
+  "addNodes": [
+    { "name": "ammo_in_weapon", "parent": "" },
+    { "name": "levering_bone", "parent": "" },
+    { "name": "mod_aim_camera", "parent": "", "localPosition": [-0.0662, 0.11363, -0.34794], "localRotation": [0, 0.9990482, 0.0436194, 0] },
+    { "name": "Weapon_root_original_position", "parent": "", "localPosition": [-0.0000449516337539535, 0.001785451895557344, -0.4419569671154022], "localRotation": [-0.7071067690849304, 0, 0, 0.7071068286895752] },
+    { "name": "Weapon_anim_override", "parent": "Weapon_root_original_position", "localPosition": [0.0000004386901650832442, 0.0000002288818308215923, 0], "components": ["CommonAssets.Scripts.AlternativePropBone"] }
+  ],
+  "transformLinkCount": 20,
+  "gripPose": { "_note": "值取自 M203 model prefab 的 Base HumanLPalm（Hand 0 左手、GripType 2 UnderbarrelWeapon、DoorState 7、DontCache 1）", "node": "Base HumanLPalm", "hand": 0, "gripType": 2, "doorState": 7, "dontCache": true },
+  "transformLinks": [
+    { "index": 2, "node": "Base HumanLPalm" },
+    { "index": 6, "node": "Bend_Goal_Left" }
+  ],
+  "lodSuffixes": ["_LOD1", "_LOD2"],
+  "lodHeights": [0.25, 0.1, 0.02],
+  "gameMaterials": {
+    "launcher_ar15_colt_m203_40x46_LOD0": "placeholder_m203_assets.bundle",
+    "launcher_ar15_colt_m203_40x46_LOD1": "placeholder_m203_assets.bundle",
+    "weapon_remington_model_870_12g_LOD0": "placeholder_m870_assets.bundle",
+    "barrel_870_extra_barrel_355mm_LOD0": "placeholder_barrel.bundle",
+    "mag_870_remington_magazie_cap_12g_4_LOD0": "placeholder_mag_cap.bundle"
+  },
+  "authoredMaterials": {
+    "mk_metal": { "_note": "磷化鋼：後蓋、槍口環。貼圖 mk_metal_diff/_nrm/_gloss（tools/unity/make_textures.py）" },
+    "mk_anodized": { "_note": "黑色陽極鋁：轉接座" },
+    "mk_polymer": { "_note": "黑色皺紋聚合物：護木" }
+  },
+  "colliders": [
+    { "parts": ["weapon_remington_model_870_12g_LOD0", "weapon_remington_model_870_12g_bolt_LOD0", "barrel_870_extra_barrel_355mm_LOD0", "mag_870_remington_magazie_cap_12g_4_LOD0", "feeder_LOD0", "trigger_LOD0", "mk_forend", "mk_muzzle_ring", "mk_rear_cap"], "padMm": 1 },
+    { "parts": ["launcher_ar15_colt_m203_40x46_LOD0", "mk_bracket_adapter"], "padMm": 1 }
+  ]
+}

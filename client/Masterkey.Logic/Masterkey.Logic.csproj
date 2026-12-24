@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 不依賴遊戲與 Unity 的純邏輯，供 client plugin 使用。 -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Masterkey.Logic</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 遊戲內建 Newtonsoft.Json 13.0（EscapeFromTarkov_Data/Managed，組件版本 13.0.0.0）；client plugin 不複製這個 dll。 -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

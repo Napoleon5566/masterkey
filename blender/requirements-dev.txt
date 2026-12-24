@@ -1,0 +1,6 @@
+# Blender pipeline test environment (installed into the repo-local .venv by `dev.cmd setup`).
+# Keep the bpy minor version equal to the Blender used for real builds (local.settings.json blenderExe).
+# bpy wheels require Python 3.13 exactly.
+bpy~=5.2.0
+pytest>=9.0,<10
+UnityPy==1.25.4

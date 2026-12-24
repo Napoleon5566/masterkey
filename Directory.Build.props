@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    server 與 client 使用同一版本號（semver），由這裡統一管理。
+    程式中的常數（server/Masterkey.Server/Metadata.cs ModVersion、client/Masterkey.Client/MasterkeyPlugin.cs Version）
+    必須與 MasterkeyVersion 相同，tools/package_release.py 打包時檢查，不同就失敗。
+    握手協定版本另計。
+  -->
+  <PropertyGroup>
+    <MasterkeyVersion>1.0.0</MasterkeyVersion>
+    <Version>$(MasterkeyVersion)</Version>
+  </PropertyGroup>
+</Project>

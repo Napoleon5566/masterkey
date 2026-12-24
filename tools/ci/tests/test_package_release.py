@@ -1,0 +1,117 @@
+"""tools/package_release.py 的測試（合成資料）。"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import zipfile
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[3]
+_SPEC = importlib.util.spec_from_file_location("package_release", REPO / "tools" / "package_release.py")
+pr = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(pr)
+
+README = (REPO / "release" / "README.txt").read_text(encoding="utf-8").replace("{version}", "1.0.0")
+CHANGELOG = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+
+
+def fake_repo(tmp_path: Path, version: str = "1.0.0", plugin: str = "1.0.0") -> Path:
+    root = tmp_path / "repo"
+    (root / "release").mkdir(parents=True)
+    (root / "server" / "Masterkey.Server").mkdir(parents=True)
+    (root / "client" / "Masterkey.Client").mkdir(parents=True)
+    (root / "Directory.Build.props").write_text(f"<Project><PropertyGroup><MasterkeyVersion>{version}</MasterkeyVersion></PropertyGroup></Project>", encoding="utf-8")
+    (root / "server" / "Masterkey.Server" / "Metadata.cs").write_text(f'public const string ModVersion = "{version}";', encoding="utf-8")
+    (root / "client" / "Masterkey.Client" / "MasterkeyPlugin.cs").write_text(f'public const string Version = "{plugin}";', encoding="utf-8")
+    shutil.copy(REPO / "release" / "README.txt", root / "release" / "README.txt")
+    shutil.copy(REPO / "CHANGELOG.md", root / "CHANGELOG.md")
+    shutil.copy(REPO / "LICENSE", root / "LICENSE")
+    return root
+
+
+def fake_builds(tmp_path: Path, client_extra: dict[str, bytes] | None = None) -> tuple[Path, Path, Path]:
+    server, client, bundles = tmp_path / "s", tmp_path / "c", tmp_path / "b"
+    for d in (server, client, bundles):
+        d.mkdir()
+    for n in pr.SERVER_FILES:
+        (server / n).write_bytes(b"server " + n.encode())
+    for n in pr.CLIENT_FILES:
+        (client / n).write_bytes(b"client " + n.encode())
+    for n, data in (client_extra or {}).items():
+        (client / n).write_bytes(data)
+    (bundles / "bundle-manifest.json").write_text(json.dumps({"prefabPath": "assets/content/weapons/masterkey/masterkey_underbarrel.bundle"}), encoding="utf-8")
+    (bundles / "masterkey_underbarrel.bundle").write_bytes(b"bundle")
+    (bundles / "bundles.json").write_text("{}", encoding="utf-8")
+    return server, client, bundles
+
+
+def test_repo_docs_pass_the_release_checks():
+    assert pr.doc_problems(README, CHANGELOG, "1.0.0") == []
+    assert pr.version_problems(REPO, pr.props_version(REPO)) == []
+
+
+def test_package_layout_and_sums(tmp_path):
+    root = fake_repo(tmp_path)
+    out = tmp_path / "out"
+    path = pr.package(root, *fake_builds(tmp_path), out)
+    assert path.name == "Masterkey-1.0.0-SPT4.1.3.zip"
+    names = set(zipfile.ZipFile(path).namelist())
+    assert names == {
+        "SPT_Runtime/user/mods/Masterkey/Masterkey.Server.dll", "SPT_Runtime/user/mods/Masterkey/Masterkey.Core.dll",
+        "SPT_Runtime/user/mods/Masterkey/bundles/assets/content/weapons/masterkey/masterkey_underbarrel.bundle",
+        "SPT_Runtime/user/mods/Masterkey/bundles/bundle-manifest.json", "SPT_Runtime/user/mods/Masterkey/bundles.json",
+        "SPT_Runtime/user/mods/Masterkey/LICENSE", "SPT_Runtime/user/mods/Masterkey/CHANGELOG.md", "SPT_Runtime/user/mods/Masterkey/README.txt",
+        "BepInEx/plugins/Masterkey/Masterkey.Client.dll", "BepInEx/plugins/Masterkey/Masterkey.Logic.dll",
+    }
+    assert not any("config" in n for n in names)  # 設定檔由 server 第一次啟動寫入
+    readme = zipfile.ZipFile(path).read("SPT_Runtime/user/mods/Masterkey/README.txt").decode("utf-8")
+    assert "{version}" not in readme and "1.0.0" in readme
+    sums = (out / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()
+    assert sums[0].endswith(path.name) and len(sums) == 1 + len(names)
+    (tmp_path / "x").mkdir()
+    again = pr.package(root, *fake_builds(tmp_path / "x"), tmp_path / "out2")
+    assert again.read_bytes() == path.read_bytes()  # 同樣內容得到同樣的 zip
+
+
+def test_version_mismatch_fails(tmp_path):
+    root = fake_repo(tmp_path, plugin="0.9.0")
+    try:
+        pr.package(root, *fake_builds(tmp_path), tmp_path / "out")
+        raise AssertionError("expected PackageError")
+    except pr.PackageError as e:
+        assert "MasterkeyPlugin.cs" in str(e)
+
+
+def test_upgrade_warning_must_follow_the_support_line():
+    bad = README.replace(pr.UPGRADE_WARNING, pr.UPGRADE_WARNING.replace("移除模式", "解除安裝"))
+    assert any("upgrade warning" in p for p in pr.doc_problems(bad, CHANGELOG, "1.0.0"))
+    moved = README.replace(pr.SUPPORT, "", 1)
+    assert any("supported-version" in p for p in pr.doc_problems(moved, CHANGELOG, "1.0.0"))
+
+
+def test_rescue_order_unverified_mark_and_brand():
+    swapped = README.replace("還原 SPT 備份", "TMP").replace("重新安裝 Masterkey", "還原 SPT 備份").replace("TMP", "重新安裝 Masterkey")
+    assert any("in order" in p for p in pr.doc_problems(swapped, CHANGELOG, "1.0.0"))
+    assert any("unverified" in p for p in pr.doc_problems(README + "\n未驗證\n", CHANGELOG, "1.0.0"))
+    assert any("brand" in p for p in pr.doc_problems(README + "\nEscape from TARKOV\n", CHANGELOG, "1.0.0"))
+    assert any("(c)" in p for p in pr.doc_problems(README.replace("(c)", "(x)"), CHANGELOG, "1.0.0"))
+    assert any("CHANGELOG" in p for p in pr.doc_problems(README, CHANGELOG, "2.0.0"))
+
+
+def test_trace_plugin_in_the_package_fails(tmp_path):
+    root = fake_repo(tmp_path)
+    server, client, bundles = fake_builds(tmp_path)
+    (client / "Masterkey.Client.dll").write_bytes(b"... local.masterkey.devtrace ...")
+    out = tmp_path / "out"
+    try:
+        pr.package(root, server, client, bundles, out)
+        raise AssertionError("expected PackageError")
+    except pr.PackageError as e:
+        assert "devtrace" in str(e)
+    assert not any(out.glob("*.zip"))  # 不合格的 zip 不留下
+
+
+def test_changelog_needs_the_statement_first():
+    moved = CHANGELOG.replace(pr.SUPPORT, "", 1)
+    assert any(p.startswith("CHANGELOG.md") and "supported-version" in p for p in pr.doc_problems(README, moved, "1.0.0"))
