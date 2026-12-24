@@ -8,7 +8,7 @@ namespace Masterkey.Server;
 public record Metadata : IModMetadata
 {
     public const string SptRange = ">=5.0.0 <5.1.0";
-    public const string ModVersion = "1.0.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
+    public const string ModVersion = "2.0.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
 
     public string ModGuid { get; init; } = "local.masterkey.server";
     public string Name { get; init; } = "Masterkey";

@@ -27,7 +27,7 @@ namespace Masterkey.Client
         public const string SptCoreGuid = "com.sptushonka.core";
 
         /// <summary>主版本號必須與 server 模組相同。</summary>
-        public const string Version = "1.0.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
+        public const string Version = "2.0.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
 
         public override void Load()
         {
