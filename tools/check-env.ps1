@@ -17,7 +17,7 @@
     2  參數誤用：-SkipTools 搭配正式 baseline 路徑；baseline 不存在且未加 -WriteBaseline；baseline 無法解析
        （皆在檢查環境之前結束，不寫入任何檔案）
     10 MK_SPT_ROOT 未設定或不是 SPT 安裝
-    11 client build 不是 40743，或 SPT 版本不是 4.1.3
+    11 client build 不是 48982，或 SPT 版本不是 5.0.0
     12 缺少工具
     13 測試安裝不乾淨
     14 檢查模式：目前環境與 baseline 不符
@@ -56,14 +56,14 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 
-$ExpectedClientBuild = 40743
-$SupportedSptVersion = '4.1.3'   # 只支援 SPT 4.1.3
+$ExpectedClientBuild = 48982
+$SupportedSptVersion = '5.0.0'   # 只支援 SPT 5.0.0
 $MinDotnetMajor = 8          # 接受 8 以上並記錄
 $RequiredPython = '3.13'
 $MinBlender = [version]'5.1'
 # 本專案自己的模組名稱；其他名稱出現在測試安裝即視為不乾淨
-$AllowedPlugins  = @('spt', 'Masterkey')
-$AllowedPatchers = @('spt-prepatch.dll')
+$AllowedPlugins  = @('sptushonka', 'Masterkey')
+$AllowedPatchers = @('sptushonka-prepatch.dll')
 $AllowedMods     = @('Masterkey')
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
@@ -223,25 +223,26 @@ else { Fail 'unity version (client)' "cannot read UnityPlayer.dll ProductVersion
 # Unity editor: needed for the bundle build; recorded when present.
 $unityExe = $env:MK_UNITY_EXE
 if ([string]::IsNullOrWhiteSpace($unityExe)) {
-    Warn 'unity editor' 'not set (required from S7; set unityExe in local.settings.json)'
+    Warn 'unity editor' 'not set (required for the bundle build; set unityExe in local.settings.json)'
 } elseif (-not (Test-Path -LiteralPath $unityExe -PathType Leaf)) {
     Missing 'unity editor' "MK_UNITY_EXE not found: $unityExe"
 } else {
     $ueV = [string](Get-Item -LiteralPath $unityExe).VersionInfo.ProductVersion
     $tools['unityEditor'] = $ueV
     if ($unityVersion -and $ueV -like "$unityVersion*") { Ok 'unity editor' $ueV }
-    else { Warn 'unity editor' "$ueV does not match client $unityVersion (must match before S7)" }
+    else { Warn 'unity editor' "$ueV does not match client $unityVersion (must match for the bundle build)" }
 }
 
 $arDir = $env:MK_ASSETRIPPER_DIR
-if ([string]::IsNullOrWhiteSpace($arDir)) { Warn 'assetripper' 'not set (needed at S4; set assetRipperDir in local.settings.json)' }
+if ([string]::IsNullOrWhiteSpace($arDir)) { Warn 'assetripper' 'not set (needed for asset extraction; set assetRipperDir in local.settings.json)' }
 else { Ok 'assetripper' $arDir; $tools['assetRipperDir'] = $arDir }
 
 # ---------------------------------------------------------------- hashes
-$asmPath = Join-Path $sptRoot 'EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll'
+# 遊戲是 IL2CPP：client 外掛編譯參考的是 BepInEx 第一次啟動遊戲時產生的 interop 組件。
+$asmPath = Join-Path $sptRoot 'BepInEx\interop\Assembly-CSharp.dll'
 $asmSha = $null
 if (Test-Path -LiteralPath $asmPath -PathType Leaf) { $asmSha = Get-Sha256 $asmPath; Ok 'Assembly-CSharp.dll sha256' $asmSha }
-else { Fail 'Assembly-CSharp.dll' "not found: $asmPath" 10 }
+else { Fail 'Assembly-CSharp.dll' "not found: $asmPath (start the game once so BepInEx generates the interop assemblies)" 10 }
 
 $itemsPath = Join-Path $sptRoot 'SPT_Runtime\SPT_Data\database\templates\items.json'
 $itemsSha = $null

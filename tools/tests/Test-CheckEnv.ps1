@@ -46,10 +46,10 @@ $spt416 = "$spt-416"
 $emptyToolDir = Join-Path $WorkDir 'empty-manifest'
 foreach ($d in @(
     $WorkDir, $spt, $emptyToolDir, "$spt416\SPT_Runtime",
-    "$spt\EscapeFromTarkov_Data\Managed",
+    "$spt\BepInEx\interop",
     "$spt\SPT_Runtime\SPT_Data\database\templates",
     "$spt\SPT_Runtime\user\mods",
-    "$spt\BepInEx\plugins\spt",
+    "$spt\BepInEx\plugins\sptushonka",
     "$spt\BepInEx\patchers")) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
 Set-Content -LiteralPath $marker -Value 'check-env fixture' -Encoding ascii
 # dotnet 會往上層目錄找 manifest，而 fixture 位於 repo 內：放一個 isRoot、沒有工具的 manifest 阻斷向上搜尋，
@@ -65,19 +65,19 @@ function Build([string]$Out, [string]$Type, [string]$FileVer, [string]$InfoVer) 
     $src = "using System.Reflection;`n[assembly: AssemblyFileVersion(`"$FileVer`")]`n[assembly: AssemblyInformationalVersion(`"$InfoVer`")]`npublic static class MkFixture { public static void Main() {} }"
     Add-Type -TypeDefinition $src -OutputAssembly $Out -OutputType $Type
 }
-Build "$Spt\EscapeFromTarkov.exe"         ConsoleApplication '0.16.9.40743' '0.16.9.5-40743-fixture'
-Build "$Spt\SPT_Runtime\SPT.Server.exe"   ConsoleApplication '4.1.3.0'      '4.1.3-RELEASE+fixture'
-Build "$Spt\UnityPlayer.dll"              Library            '2022.3.43.0'  '2022.3.43f1 (fixture)'
-# 另一份 fixture，SPT server 版本為 4.1.6
-Build "$Spt-416\SPT_Runtime\SPT.Server.exe" ConsoleApplication '4.1.6.0'    '4.1.6-RELEASE+fixture'
+Build "$Spt\EscapeFromTarkov.exe"         ConsoleApplication '1.3.5.48982'  '1.3.5.1-48982-fixture'
+Build "$Spt\SPT_Runtime\SPT.Server.exe"   ConsoleApplication '5.0.0.0'      '5.0.0-RELEASE+fixture'
+Build "$Spt\UnityPlayer.dll"              Library            '6000.5.7.0'   '6000.5.7f1 (fixture)'
+# 另一份 fixture，SPT server 版本為 5.0.1
+Build "$Spt-416\SPT_Runtime\SPT.Server.exe" ConsoleApplication '5.0.1.0'    '5.0.1-RELEASE+fixture'
 '@
 $compileScript = Join-Path $WorkDir 'build-fixture.ps1'
 [IO.File]::WriteAllText($compileScript, $compile, (New-Object Text.UTF8Encoding($true)))
 & powershell -NoProfile -ExecutionPolicy Bypass -File $compileScript -Spt $spt
 if ($LASTEXITCODE -ne 0) { Write-Host "[test] fixture build failed" -ForegroundColor Red; exit 1 }
-Set-Content -LiteralPath "$spt\EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll" -Value 'fixture' -Encoding ascii
+Set-Content -LiteralPath "$spt\BepInEx\interop\Assembly-CSharp.dll" -Value 'fixture' -Encoding ascii
 Set-Content -LiteralPath "$spt\SPT_Runtime\SPT_Data\database\templates\items.json" -Value '{}' -Encoding ascii
-Set-Content -LiteralPath "$spt\BepInEx\patchers\spt-prepatch.dll" -Value 'fixture' -Encoding ascii
+Set-Content -LiteralPath "$spt\BepInEx\patchers\sptushonka-prepatch.dll" -Value 'fixture' -Encoding ascii
 # SPT-416：與 SPT 相同，只有 SPT.Server.exe 版本不同（上面已編譯）
 foreach ($item in @(Get-ChildItem -LiteralPath $spt -Force)) {
     if ($item.Name -ne 'SPT_Runtime') { Copy-Item -LiteralPath $item.FullName -Destination $spt416 -Recurse -Force }
@@ -118,7 +118,7 @@ Assert-Case 'no SPT root' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-B
 
 # 乾淨 fixture → exit 0，baseline 符合 02 Baseline
 $ok = New-BaselinePath 'ok'
-Assert-Case 'fixture clean -> baseline' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-BaselinePath', $ok) $spt) 0 @('[OK] client build: 40743', '[OK] test install clean') $ok $true
+Assert-Case 'fixture clean -> baseline' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-BaselinePath', $ok) $spt) 0 @('[OK] client build: 48982', '[OK] test install clean') $ok $true
 if (Test-Path -LiteralPath $ok) {
     $j = Get-Content -LiteralPath $ok -Raw -Encoding UTF8 | ConvertFrom-Json
     $schemaErrs = @()
@@ -127,15 +127,15 @@ if (Test-Path -LiteralPath $ok) {
     }
     if ($schemaErrs.Count -eq 0) {
         if ($j.schemaVersion -ne 1) { $schemaErrs += 'schemaVersion != 1' }
-        if ($j.clientBuild -ne 40743) { $schemaErrs += 'clientBuild != 40743' }
-        if ($j.sptVersion -ne '4.1.3') { $schemaErrs += "sptVersion=$($j.sptVersion)" }
-        if ($j.unityVersion -ne '2022.3.43f1') { $schemaErrs += "unityVersion=$($j.unityVersion)" }
+        if ($j.clientBuild -ne 48982) { $schemaErrs += 'clientBuild != 48982' }
+        if ($j.sptVersion -ne '5.0.0') { $schemaErrs += "sptVersion=$($j.sptVersion)" }
+        if ($j.unityVersion -ne '6000.5.7f1') { $schemaErrs += "unityVersion=$($j.unityVersion)" }
         if ($j.assemblyCSharpSha256 -notmatch '^[0-9a-f]{64}$') { $schemaErrs += 'assemblyCSharpSha256 not lowercase hex64' }
         if ($j.itemsJsonSha256 -notmatch '^[0-9a-f]{64}$') { $schemaErrs += 'itemsJsonSha256 not lowercase hex64' }
         if ($j.createdUtc -notmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$') { $schemaErrs += 'createdUtc not ISO 8601' }
         if (-not [IO.Path]::IsPathRooted([string]$j.sptRoot)) { $schemaErrs += 'sptRoot not absolute' }
     }
-    if ($schemaErrs.Count -eq 0) { Write-Host '[PASS] baseline schema (ENT-Baseline)' -ForegroundColor Green }
+    if ($schemaErrs.Count -eq 0) { Write-Host '[PASS] baseline schema' -ForegroundColor Green }
     else { $script:Failures++; Write-Host "[FAIL] baseline schema: $($schemaErrs -join '; ')" -ForegroundColor Red }
 }
 
@@ -166,12 +166,12 @@ if (Test-Path -LiteralPath $ok) {
     $j = Get-Content -LiteralPath $ok -Raw -Encoding UTF8 | ConvertFrom-Json
     $realItemsSha = $j.itemsJsonSha256
     $j.itemsJsonSha256 = ('0' * 64)
-    $j.sptVersion = '4.1.2'
+    $j.sptVersion = '4.9.9'
     Write-Json $h $j
     $before = Get-Sha $h
     $r = Invoke-CheckEnv @('-SkipTools', '-BaselinePath', $h) $spt
     $errs = @(); if ((Get-Sha $h) -ne $before) { $errs += 'baseline modified in check mode' }
-    Assert-Mode 'check mode reports differences' $r 14 @("[DIFF] itemsJsonSha256: baseline $('0' * 64) -> current $realItemsSha", '[DIFF] sptVersion: baseline 4.1.2 -> current 4.1.3', '2 difference(s)') $errs
+    Assert-Mode 'check mode reports differences' $r 14 @("[DIFF] itemsJsonSha256: baseline $('0' * 64) -> current $realItemsSha", '[DIFF] sptVersion: baseline 4.9.9 -> current 5.0.0', '2 difference(s)') $errs
 }
 
 # 工具版本不同 → exit 14，[DIFF] tools.git（不用 -SkipTools；先以 -WriteBaseline 寫入暫存 baseline）
@@ -259,11 +259,11 @@ Assert-Mode 'missing baseline' $r 2 @('not found; run with -WriteBaseline to cre
 
 # client build 不符 → exit 11
 $c = New-BaselinePath 'c'
-Assert-Case 'client build mismatch' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-ClientBuildOverride', '40000', '-BaselinePath', $c) $spt) 11 @('[FAIL] client build: 40000 (expected 40743)') $c $false
+Assert-Case 'client build mismatch' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-ClientBuildOverride', '40000', '-BaselinePath', $c) $spt) 11 @('[FAIL] client build: 40000 (expected 48982)') $c $false
 
-# SPT 版本不是 4.1.3 → exit 11
+# SPT 版本不是 5.0.0 → exit 11
 $f = New-BaselinePath 'f'
-Assert-Case 'SPT version mismatch' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-BaselinePath', $f) $spt416) 11 @('[FAIL] spt version: 4.1.6 (expected 4.1.3)') $f $false
+Assert-Case 'SPT version mismatch' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-BaselinePath', $f) $spt416) 11 @('[FAIL] spt version: 5.0.1 (expected 5.0.0)') $f $false
 
 # 根目錄有指向其他位置的捷徑 → exit 16
 $f = Join-Path $WorkDir 'links.json'
