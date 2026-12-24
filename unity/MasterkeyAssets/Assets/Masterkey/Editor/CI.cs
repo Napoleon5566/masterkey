@@ -10,7 +10,7 @@ namespace Masterkey.Build
     public static class CI
     {
         private const string Output = "../../build/bundles/raw";
-        private const string ExpectedUnity = "2022.3.43f1";
+        private const string ExpectedUnity = "6000.5.7f1";
         /// <summary>M203 的 clip 與材質在同一個遊戲 bundle（`assets/content/weapons/m203/client_assets.bundle`）。</summary>
         private const string AnimClipBundle = "placeholder_m203_assets.bundle";
 
