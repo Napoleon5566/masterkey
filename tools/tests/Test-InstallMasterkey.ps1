@@ -103,6 +103,21 @@ try {
     Check 'client only refused writes nothing' (-not (Test-Path $clientDest))
     Remove-Item -Recurse -Force $dest
 
+    # -ServerOnly 只裝 server 與 bundle；client plugin 在時 exit 2，什麼都不寫入。
+    $serverOnly = @('-Target', 'test', '-NoBuild', '-SptRootOverride', $root, '-OutputDir', $out, '-ClientOutputDir', (Join-Path $tmp 'empty'), '-BundleDir', $bundles, '-RemovedRoot', $removed, '-IconCacheBackupRoot', $cacheBackups)
+    Check 'server only exits 0 without client output' ((Run ($serverOnly + '-ServerOnly')) -eq 0)
+    Check 'server only copies the server and the bundle' ((Test-Path (Join-Path $dest 'Masterkey.Server.dll')) -and (Test-Path (Join-Path $dest 'bundles\assets\content\weapons\masterkey\x.bundle')))
+    Check 'server only leaves the client absent' (-not (Test-Path $clientDest))
+    Remove-Item -Recurse -Force $dest
+    New-Item -ItemType Directory -Force -Path $clientDest | Out-Null
+    Check 'server only with the client present exits 2' ((Run ($serverOnly + '-ServerOnly')) -eq 2)
+    Check 'server only refused writes nothing' (-not (Test-Path $dest))
+    Remove-Item -Recurse -Force $clientDest
+    Check 'client only and server only together exit 2' ((Run ($base + '-ClientOnly' + '-ServerOnly')) -eq 2)
+    # 新的 bundle 安裝會移走圖示快取；放回給後面的失敗案例檢查。
+    New-Item -ItemType Directory -Force -Path $cache | Out-Null
+    'old icon' | Set-Content (Join-Path $cache '3.png')
+
     $bad = @('-Target', 'test', '-NoBuild', '-SptRootOverride', (Join-Path $tmp 'nowhere'), '-OutputDir', $out, '-ClientOutputDir', $clientOut, '-BundleDir', $bundles, '-IconCacheBackupRoot', $cacheBackups)
     Check 'not an SPT install exits 2' ((Run $bad) -eq 2)
     $noOut = @('-Target', 'test', '-NoBuild', '-SptRootOverride', $root, '-OutputDir', (Join-Path $tmp 'empty'), '-ClientOutputDir', $clientOut, '-BundleDir', $bundles, '-IconCacheBackupRoot', $cacheBackups)

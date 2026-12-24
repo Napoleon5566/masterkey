@@ -10,6 +10,9 @@
   - -NoBuild：只複製已建置的輸出（供測試）。
   - -ClientOnly：只建置並安裝 client plugin，不碰 server 模組、bundle 與圖示快取。
     server 模組已存在時 exit 2，什麼都不寫入（「腳本遺失」基準啟動必須沒有 server 模組）。
+  - -ServerOnly：只建置並安裝 server 模組與 bundle，不建置也不碰 client plugin。
+    用於 client 尚未能對目前遊戲版本建置時，單獨驗證 server。client plugin 已存在時 exit 2，什麼都不寫入。
+    不能和 -ClientOnly 同時使用。
   - 圖示快取：安裝的 bundle 和已安裝的不同時（或指定 -ResetIconCache），把
     SPT_Runtime\user\sptappdata\live 整個移到 build\icon_cache_backups\<target>-<UTC>\，不刪除。
     遊戲以模板與 slot 計算圖示 key，不看模型，換模型後舊圖示會一直被沿用。
@@ -27,6 +30,7 @@ param(
     [switch]$Remove,
     [switch]$NoBuild,
     [switch]$ClientOnly,
+    [switch]$ServerOnly,
     [string]$SptRootOverride = $null,
     [string]$OutputDir = $null,
     [string]$ClientOutputDir = $null,
@@ -45,6 +49,7 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 function Fail([int]$Code, [string]$Message) { Write-Host "[install] FAIL: $Message" -ForegroundColor Red; exit $Code }
 function Get-Sha256([string]$Path) { return (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
 
+if ($ClientOnly -and $ServerOnly) { Fail 2 "-ClientOnly and -ServerOnly cannot be combined" }
 $root = $SptRootOverride
 if ([string]::IsNullOrEmpty($root)) { $root = if ($Target -eq 'test') { $env:MK_SPT_ROOT } else { $env:MK_SPT_ROOT_DAILY } }
 if ([string]::IsNullOrEmpty($root)) { Fail 2 "root for target '$Target' is not set (start the session with dev.cmd)" }
@@ -88,6 +93,7 @@ if ([string]::IsNullOrEmpty($ClientOutputDir)) { $ClientOutputDir = Join-Path $R
 if (-not $NoBuild) {
     $projects = @('server\Masterkey.Server\Masterkey.Server.csproj', 'client\Masterkey.Client\Masterkey.Client.csproj')
     if ($ClientOnly) { $projects = @('client\Masterkey.Client\Masterkey.Client.csproj') }
+    if ($ServerOnly) { $projects = @('server\Masterkey.Server\Masterkey.Server.csproj') }
     foreach ($project in $projects) {
         & dotnet build (Join-Path $RepoRoot $project) -c Release --nologo -v quiet
         if ($LASTEXITCODE -ne 0) { Fail 60 "dotnet build failed: $project" }
@@ -99,6 +105,7 @@ if ($ClientOnly) {
         if (-not (Test-Path -LiteralPath (Join-Path $ClientOutputDir $name) -PathType Leaf)) { Fail 2 ("client build output missing: " + (Join-Path $ClientOutputDir $name)) }
     }
 }
+if ($ServerOnly -and (Test-Path -LiteralPath $clientDest)) { Fail 2 "client plugin present: $clientDest; remove it first (-Remove) or install without -ServerOnly" }
 if (-not $ClientOnly) {
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 # bundle 與 SPT 的 bundles.json。
@@ -109,8 +116,10 @@ $prefabPath = (Get-Content -LiteralPath $manifestFile -Raw -Encoding UTF8 | Conv
 foreach ($name in 'Masterkey.Server.dll', 'Masterkey.Core.dll') {
     if (-not (Test-Path -LiteralPath (Join-Path $OutputDir $name) -PathType Leaf)) { Fail 2 ("build output missing: " + (Join-Path $OutputDir $name)) }
 }
-foreach ($name in $clientFiles) {
-    if (-not (Test-Path -LiteralPath (Join-Path $ClientOutputDir $name) -PathType Leaf)) { Fail 2 ("client build output missing: " + (Join-Path $ClientOutputDir $name)) }
+if (-not $ServerOnly) {
+    foreach ($name in $clientFiles) {
+        if (-not (Test-Path -LiteralPath (Join-Path $ClientOutputDir $name) -PathType Leaf)) { Fail 2 ("client build output missing: " + (Join-Path $ClientOutputDir $name)) }
+    }
 }
 $bundleFile = Join-Path $dest ('bundles\' + $prefabPath.Replace('/', '\'))
 $bundleSource = Join-Path $BundleDir (Split-Path -Leaf $bundleFile)
@@ -136,6 +145,7 @@ foreach ($name in 'Masterkey.Server.dll', 'Masterkey.Core.dll') {
     if ((Get-Sha256 $src) -ne (Get-Sha256 $to)) { Fail 61 "sha256 mismatch: $to" }
 }
 }
+if ($ServerOnly) { Write-Host "[install] OK installed server only to $dest"; exit 0 }
 New-Item -ItemType Directory -Force -Path $clientDest | Out-Null
 foreach ($name in $clientFiles) {
     $src = Join-Path $ClientOutputDir $name
