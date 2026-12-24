@@ -1,7 +1,7 @@
 using System;
 using System.Threading.Tasks;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Masterkey.Logic.Framework
 {
@@ -53,12 +53,13 @@ namespace Masterkey.Logic.Framework
             message = "";
             try
             {
-                if (!(JToken.Parse(body ?? "") is JObject root) || root["protocol"] != null) return false;
+                if (!(JsonNode.Parse(body ?? "") is JsonObject root) || root.ContainsKey("protocol")) return false;
                 var err = root["err"];
-                if (err == null || err.Type == JTokenType.Null) return false;
-                var code = err.Type == JTokenType.Integer ? err.Value<long>().ToString() : err.ToString();
+                if (err == null) return false;
+                var code = err.GetValueKind() == JsonValueKind.String ? err.GetValue<string>() : err.ToJsonString();
                 if (code == "0" || code == "None") return false;
-                message = $"server error {code}: {(string?)root["errmsg"]}";
+                var errmsg = root["errmsg"];
+                message = $"server error {code}: {(errmsg?.GetValueKind() == JsonValueKind.String ? errmsg.GetValue<string>() : errmsg?.ToJsonString())}";
                 return true;
             }
             catch (JsonException)
@@ -71,7 +72,7 @@ namespace Masterkey.Logic.Framework
         {
             try
             {
-                return JToken.Parse(body) is JObject root ? (string?)root["modVersion"] : null;
+                return JsonNode.Parse(body) is JsonObject root && root["modVersion"] is JsonValue v && v.GetValueKind() == JsonValueKind.String ? v.GetValue<string>() : null;
             }
             catch (Exception)
             {

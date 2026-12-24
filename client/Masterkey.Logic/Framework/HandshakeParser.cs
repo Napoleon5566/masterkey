@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Masterkey.Logic.Framework
 {
@@ -86,10 +86,10 @@ namespace Masterkey.Logic.Framework
 
         public static HandshakeResult Parse(string? json, string clientVersion)
         {
-            JObject root;
+            JsonObject root;
             try
             {
-                root = JObject.Parse(json ?? "");
+                root = JsonNode.Parse(json ?? "") as JsonObject ?? throw new JsonException("not a JSON object");
             }
             catch (JsonException e)
             {
@@ -102,7 +102,7 @@ namespace Masterkey.Logic.Framework
             {
                 config = Read(root);
             }
-            catch (Exception e) when (e is JsonException || e is FormatException || e is InvalidCastException || e is ArgumentException)
+            catch (Exception e) when (e is JsonException || e is FormatException || e is InvalidCastException || e is InvalidOperationException || e is ArgumentException)
             {
                 return HandshakeResult.Fail("MK-C002", "malformed response: " + e.Message);
             }
@@ -121,38 +121,41 @@ namespace Masterkey.Logic.Framework
             return HandshakeResult.Ok(config);
         }
 
-        private static HandshakeConfig Read(JObject root)
+        private static HandshakeConfig Read(JsonObject root)
         {
             var decisions = new Dictionary<string, string>();
-            if (root["decisions"] is JObject d)
-                foreach (var p in d.Properties()) decisions[p.Name] = (string?)p.Value ?? "";
+            if (root["decisions"] is JsonObject d)
+                foreach (var p in d) decisions[p.Key] = Value<string>(p.Value) ?? "";
             return new HandshakeConfig
             {
                 Protocol = Required<int>(root, "protocol"),
                 ModVersion = Required<string>(root, "modVersion"),
                 Injected = Required<bool>(root, "injected"),
-                UninstallMode = (bool?)root["uninstallMode"] ?? false,
-                MasterkeyId = (string?)root["ids"]?["masterkey"] ?? "",
-                TubeCapacity = (int?)root["feed"]?["tubeCapacity"] ?? 0,
-                ChamberCapacity = (int?)root["feed"]?["chamberCapacity"] ?? 0,
-                EmptyReloadMode = (string?)root["feed"]?["emptyReloadMode"] ?? "",
-                PumpSeconds = (double?)root["feed"]?["pumpSeconds"] ?? 0.6,
-                JamClearSeconds = (double?)root["feed"]?["jamClearSeconds"] ?? 2.2,
-                ShellSeconds = (double?)root["feed"]?["shellSeconds"] ?? 0.55,
-                VelocityPercent = (double?)root["firing"]?["velocityPercent"] ?? 0,
-                ShotgunDispersionMultiplier = (double?)root["firing"]?["shotgunDispersionMultiplier"] ?? 1,
-                ZeroDistanceM = (double?)root["firing"]?["zeroDistanceM"] ?? 25,
-                ShotgunDispersion = (double?)root["firing"]?["shotgunDispersion"] is double sd && sd > 0 ? sd : (double?)null,
+                UninstallMode = Value<bool?>(root["uninstallMode"]) ?? false,
+                MasterkeyId = Value<string>(root["ids"]?["masterkey"]) ?? "",
+                TubeCapacity = Value<int?>(root["feed"]?["tubeCapacity"]) ?? 0,
+                ChamberCapacity = Value<int?>(root["feed"]?["chamberCapacity"]) ?? 0,
+                EmptyReloadMode = Value<string>(root["feed"]?["emptyReloadMode"]) ?? "",
+                PumpSeconds = Value<double?>(root["feed"]?["pumpSeconds"]) ?? 0.6,
+                JamClearSeconds = Value<double?>(root["feed"]?["jamClearSeconds"]) ?? 2.2,
+                ShellSeconds = Value<double?>(root["feed"]?["shellSeconds"]) ?? 0.55,
+                VelocityPercent = Value<double?>(root["firing"]?["velocityPercent"]) ?? 0,
+                ShotgunDispersionMultiplier = Value<double?>(root["firing"]?["shotgunDispersionMultiplier"]) ?? 1,
+                ZeroDistanceM = Value<double?>(root["firing"]?["zeroDistanceM"]) ?? 25,
+                ShotgunDispersion = Value<double?>(root["firing"]?["shotgunDispersion"]) is double sd && sd > 0 ? sd : (double?)null,
                 Decisions = decisions,
             };
         }
 
-        private static T Required<T>(JObject root, string key)
+        private static T Required<T>(JsonObject root, string key)
         {
-            var token = root[key];
-            if (token == null || token.Type == JTokenType.Null) throw new FormatException($"missing '{key}'");
-            return token.ToObject<T>()!;
+            var node = root[key];
+            if (node == null) throw new FormatException($"missing '{key}'");
+            return node.GetValue<T>();
         }
+
+        /// <summary>沒有這個鍵或值為 null 時回傳 default；型別不符時拋出（由呼叫端視為格式錯誤）。</summary>
+        private static T? Value<T>(JsonNode? node) => node == null ? default : node.Deserialize<T>();
 
         /// <summary>semver 主版本號；不是 <c>x.y.z</c> 形式時回傳 null。</summary>
         public static int? Major(string? version)

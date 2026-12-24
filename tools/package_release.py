@@ -154,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="package_release")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--server-dir", type=Path, default=ROOT / "server" / "Masterkey.Server" / "bin" / "Release" / "net10.0")
-    parser.add_argument("--client-dir", type=Path, default=ROOT / "client" / "Masterkey.Client" / "bin" / "Release" / "netstandard2.1")
+    parser.add_argument("--client-dir", type=Path, default=ROOT / "client" / "Masterkey.Client" / "bin" / "Release" / "net10.0")
     parser.add_argument("--bundle-dir", type=Path, default=ROOT / "build" / "bundles")
     parser.add_argument("--out-dir", type=Path, default=ROOT / "build" / "release")
     args = parser.parse_args(argv)

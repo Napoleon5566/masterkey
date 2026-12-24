@@ -26,7 +26,9 @@ namespace Masterkey.Client.Framework
     }
 
     /// <summary>
-    /// 先比型別與簽章，再以 IL 內的呼叫確認；剛好一個候選才算找到，否則 Missing 並列出候選（AnchorMatcher）。
+    /// 比對型別與簽章；剛好一個候選才算找到，否則 Missing 並列出候選（AnchorMatcher）。
+    /// IL2CPP 的 interop 組件只有轉呼叫原生碼的外殼，沒有原始 IL，所以不以 IL 內的呼叫確認；
+    /// <see cref="AnchorSpec.ConfirmCall"/> 只作為移植時人工核對的依據。
     /// </summary>
     public static class TargetLocator
     {
@@ -38,29 +40,9 @@ namespace Masterkey.Client.Framework
                 .GetMethods(BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
                 .Where(m => m.Name == spec.MethodName && m.GetParameters().Select(p => p.ParameterType.Name).SequenceEqual(spec.ParameterTypes))
                 .ToList();
-            var candidates = signature.Select(m => new AnchorCandidate(type.FullName + "." + m.Name, spec.ConfirmCall == null || Calls(m, spec.ConfirmCall))).ToList();
-            var pick = AnchorMatcher.Pick(candidates, spec.ConfirmCall != null);
+            var candidates = signature.Select(m => new AnchorCandidate(type.FullName + "." + m.Name, true)).ToList();
+            var pick = AnchorMatcher.Pick(candidates, false);
             return pick.Found ? (signature[pick.Index], "ok") : ((MethodBase?)null, pick.Reason);
-        }
-
-        private static bool Calls(MethodBase method, string call)
-        {
-            try
-            {
-                return PatchProcessor.ReadMethodBody(method).Any(op => op.Value is MethodBase called && Describe(called) == call);
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
-
-        /// <summary><c>Name</c> 或 <c>Name&lt;Arg1,Arg2&gt;</c>，泛型參數用短名稱。</summary>
-        public static string Describe(MethodBase method)
-        {
-            if (method is MethodInfo info && info.IsGenericMethod)
-                return info.Name + "<" + string.Join(",", info.GetGenericArguments().Select(t => t.Name)) + ">";
-            return method.Name;
         }
     }
 }

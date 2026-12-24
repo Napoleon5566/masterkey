@@ -32,7 +32,7 @@ namespace Masterkey.Client.Framework
         {
             if (!_settings.Verbose) return;
             var world = Singleton<GameWorld>.Instantiated ? Singleton<GameWorld>.Instance : null;
-            if (!ReferenceEquals(world, _world))
+            if (!GameAccess.Same(world, _world))
             {
                 _world = world;
                 _lines = 0;
@@ -41,7 +41,7 @@ namespace Masterkey.Client.Framework
                 _wasLauncher = false;
             }
             if (world == null) return;
-            var launcher = world.MainPlayer?.HandsController is Player.FirearmController fc && fc.IsInLauncherMode();
+            var launcher = GameAccess.LauncherController(world.MainPlayer) != null;
             if (launcher != _wasLauncher)
             {
                 _wasLauncher = launcher;

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using Masterkey.Logic.Framework;
 
 namespace Masterkey.Client.Framework
@@ -18,7 +18,7 @@ namespace Masterkey.Client.Framework
             List<LoadedPlugin> loaded;
             try
             {
-                loaded = Chainloader.PluginInfos.Values
+                loaded = IL2CPPChainloader.Instance.Plugins.Values
                     .Where(i => i?.Metadata != null)
                     .Select(i => new LoadedPlugin(i.Metadata.GUID, i.Metadata.Name, i.Metadata.Version?.ToString() ?? "",
                         string.IsNullOrEmpty(i.Location) ? "" : Path.GetFileName(i.Location)))

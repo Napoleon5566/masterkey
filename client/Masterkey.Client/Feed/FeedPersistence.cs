@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using EFT.InventoryLogic;
+using Masterkey.Client.Framework;
 using Masterkey.Logic.Feed;
 
 namespace Masterkey.Client.Feed
@@ -26,7 +27,7 @@ namespace Masterkey.Client.Feed
             var chambers = launcher.Chambers;
             var result = new SlotContent?[FeedMapping.SlotCount];
             for (var i = 0; i < result.Length && i < chambers.Length; i++)
-                if (chambers[i].ContainedItem is Ammo ammo) result[i] = new SlotContent(RoundOf(ammo), ammo.StackObjectsCount);
+                if (GameAccess.As<Ammo>(chambers[i].ContainedItem) is { } ammo) result[i] = new SlotContent(RoundOf(ammo), ammo.StackObjectsCount);
             return result;
         }
 

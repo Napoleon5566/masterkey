@@ -3,8 +3,8 @@ namespace Masterkey.Logic.Framework
     /// <summary>使用者可見文字。通知一律英文並附錯誤碼。</summary>
     public static class Texts
     {
-        public const int RequiredClientBuild = 40743;
-        public const string RequiredSptVersion = "4.1.3";
+        public const int RequiredClientBuild = 48982;
+        public const string RequiredSptVersion = "5.0.0";
 
         public static string BuildMismatch(string build) => $"Masterkey disabled: unsupported game build {build} (requires {RequiredClientBuild})";
 

@@ -17,7 +17,7 @@ namespace Masterkey.Client.Patches.Hud
             var handled = false;
             var proceed = Guard.Prefix(GroupId.Hud, () =>
             {
-                if (!(__instance is Player.FirearmController.LauncherIdling)) return true;
+                if (GameAccess.As<Player.FirearmController.LauncherIdling>(__instance as Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase) == null) return true;
                 if (!(FeedInput.For(__instance, out var controller) is FeedBridge bridge)) return true;
                 bridge.ShowAmmoDetails(controller);
                 handled = true;

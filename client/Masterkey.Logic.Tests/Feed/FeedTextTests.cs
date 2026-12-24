@@ -68,7 +68,7 @@ public class FeedSnapshotTests
         var j = FeedSnapshot.ToJson(s);
         Assert.Equal("Live", (string?)j["chamber"]!["kind"]);
         Assert.Equal("s1", (string?)j["chamber"]!["itemId"]);
-        Assert.Equal(new[] { "b1", "f1" }, j["tube"]!.Select(t => (string?)t["itemId"]).ToArray());
+        Assert.Equal(new[] { "b1", "f1" }, j["tube"]!.AsArray().Select(t => (string?)t!["itemId"]).ToArray());
         Assert.Equal("Pumping", (string?)j["action"]!["kind"]);
         Assert.True((bool)j["action"]!["long"]!);
         Assert.Equal("Jam", (string?)j["action"]!["resume"]);
@@ -81,6 +81,6 @@ public class FeedSnapshotTests
         Assert.Equal("Empty", (string?)j["chamber"]!["kind"]);
         Assert.Null(j["chamber"]!["itemId"]);
         Assert.Equal("Idle", (string?)j["action"]!["kind"]);
-        Assert.Empty(j["tube"]!);
+        Assert.Empty(j["tube"]!.AsArray());
     }
 }

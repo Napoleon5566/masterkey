@@ -53,16 +53,16 @@ namespace Masterkey.Logic.Feed
     /// <summary>Diagnostics 的 <c>feedSnapshot</c>（FeedState，在 raid 中且手上是 Masterkey 時）。</summary>
     public static class FeedSnapshot
     {
-        public static Newtonsoft.Json.Linq.JObject ToJson(FeedState s)
+        public static System.Text.Json.Nodes.JsonObject ToJson(FeedState s)
         {
-            Newtonsoft.Json.Linq.JObject Round(Round r) => new Newtonsoft.Json.Linq.JObject { ["itemId"] = r.ItemId, ["ammoTpl"] = r.AmmoTpl };
-            var chamber = new Newtonsoft.Json.Linq.JObject { ["kind"] = s.Chamber.Kind.ToString() };
+            System.Text.Json.Nodes.JsonNode Round(Round r) => new System.Text.Json.Nodes.JsonObject { ["itemId"] = r.ItemId, ["ammoTpl"] = r.AmmoTpl };
+            var chamber = new System.Text.Json.Nodes.JsonObject { ["kind"] = s.Chamber.Kind.ToString() };
             if (s.Chamber.Round != null)
             {
                 chamber["itemId"] = s.Chamber.Round.ItemId;
                 chamber["ammoTpl"] = s.Chamber.Round.AmmoTpl;
             }
-            var action = new Newtonsoft.Json.Linq.JObject { ["kind"] = s.Action.GetType().Name.Replace("Action", "") };
+            var action = new System.Text.Json.Nodes.JsonObject { ["kind"] = s.Action.GetType().Name.Replace("Action", "") };
             switch (s.Action)
             {
                 case Pumping p:
@@ -76,10 +76,10 @@ namespace Masterkey.Logic.Feed
                     action["malfunction"] = m.Kind.ToString();
                     break;
             }
-            return new Newtonsoft.Json.Linq.JObject
+            return new System.Text.Json.Nodes.JsonObject
             {
                 ["chamber"] = chamber,
-                ["tube"] = new Newtonsoft.Json.Linq.JArray(System.Linq.Enumerable.Select(s.Tube, Round)),
+                ["tube"] = new System.Text.Json.Nodes.JsonArray(System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(s.Tube, Round))),
                 ["action"] = action,
                 ["pendingDiscard"] = s.PendingDiscard,
             };

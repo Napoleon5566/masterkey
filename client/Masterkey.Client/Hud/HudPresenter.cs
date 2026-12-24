@@ -35,15 +35,15 @@ namespace Masterkey.Client.Hud
             if (!_runtime.Settings.HudEnabled || !_runtime.Groups.IsOn(GroupId.Hud)) return;
             Guard.Postfix(GroupId.Hud, () =>
             {
-                var player = Singleton<GameWorld>.Instance?.MainPlayer;
-                if (player == null || !(player.HandsController is Player.FirearmController controller) || !controller.IsInLauncherMode()) return;
+                var player = GameAccess.MainPlayer();
+                if (!(GameAccess.LauncherController(player) is { } controller)) return;
                 var config = _runtime.Config;
                 var launcher = controller.UnderbarrelWeapon;
                 if (config == null || launcher == null || launcher.TemplateId.ToString() != config.MasterkeyId) return;
                 var state = _bridge.Peek(controller);
                 if (!ReferenceEquals(state, _rendered) || _textCache == null)
                 {
-                    var chambered = launcher.Chamber.ContainedItem as Ammo;
+                    var chambered = GameAccess.As<Ammo>(launcher.Chamber.ContainedItem);
                     _textCache = FeedText.Hud(state, tpl => chambered != null && chambered.StringTemplateId == tpl ? chambered.ShortName.Localized() : null);
                     _rendered = state;
                 }

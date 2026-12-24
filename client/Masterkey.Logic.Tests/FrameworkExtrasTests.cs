@@ -1,5 +1,5 @@
 using Masterkey.Logic.Framework;
-using Newtonsoft.Json.Linq;
+using System.Text.Json.Nodes;
 using Xunit;
 
 namespace Masterkey.Logic.Tests;
@@ -12,7 +12,7 @@ public class CompatLogicTests
     [Fact]
     public void FikaIsWarnedWithTheSpecText()
     {
-        var r = CompatLogic.Detect(new[] { P("com.fika.core", "Fika.Core"), P("com.SPT.core") }, CompatLogic.DefaultWarnGuids);
+        var r = CompatLogic.Detect(new[] { P("com.fika.core", "Fika.Core"), P("com.sptushonka.core") }, CompatLogic.DefaultWarnGuids);
         var w = Assert.Single(r.Warnings);
         Assert.Equal("com.fika.core", w.Plugin.Guid);
         Assert.Equal("Masterkey: Fika is not supported; multiplayer sync is not implemented", w.Notice);
@@ -36,7 +36,7 @@ public class CompatLogicTests
     [Fact]
     public void NothingLoadedNothingWarned()
     {
-        Assert.Empty(CompatLogic.Detect(new[] { P("com.SPT.core") }, CompatLogic.DefaultWarnGuids).Warnings);
+        Assert.Empty(CompatLogic.Detect(new[] { P("com.sptushonka.core") }, CompatLogic.DefaultWarnGuids).Warnings);
         Assert.Empty(CompatLogic.Detect(new[] { P("com.fika.core") }, "").Warnings);
     }
 
@@ -106,7 +106,7 @@ public class DiagnosticsBuilderTests
         var snapshot = new DiagnosticsSnapshot
         {
             Utc = new DateTime(2026, 11, 8, 5, 15, 30, DateTimeKind.Utc),
-            ClientBuild = "40743",
+            ClientBuild = "48982",
             PluginVersion = "0.1.0",
             ServerModVersion = "0.1.0",
             HandshakeState = "Ready",
@@ -115,22 +115,21 @@ public class DiagnosticsBuilderTests
             IncompatiblePlugins = new[] { "com.fika.core" },
             RecentLog = Enumerable.Range(0, 250).Select(i => $"line {i}").ToList(),
         };
-        // 不讓 Newtonsoft 把 ISO 字串轉成 DateTime，才看得到檔案裡的原文。
-        using var reader = new Newtonsoft.Json.JsonTextReader(new StringReader(DiagnosticsBuilder.Build(snapshot))) { DateParseHandling = Newtonsoft.Json.DateParseHandling.None };
-        var doc = JObject.Load(reader);
-        Assert.Equal(TopLevel, doc.Properties().Select(p => p.Name));
-        Assert.Equal(1, (int)doc["schemaVersion"]!);
-        Assert.Equal("2026-11-08T05:15:30.0000000Z", (string)doc["utc"]!);
-        Assert.Equal("Ready", (string)doc["handshake"]!["state"]!);
-        Assert.Equal("6aed4529f2cde9ba49c8c848", (string)doc["handshake"]!["config"]!["MasterkeyId"]!);
-        Assert.Equal("Faulted", (string)doc["groups"]!["Feed"]!["state"]!);
+        var doc = JsonNode.Parse(DiagnosticsBuilder.Build(snapshot))!.AsObject();
+        Assert.Equal(TopLevel, doc.Select(p => p.Key));
+        Assert.Equal(1, doc["schemaVersion"]!.GetValue<int>());
+        Assert.Equal("2026-11-08T05:15:30.0000000Z", doc["utc"]!.GetValue<string>());
+        Assert.Equal("Ready", doc["handshake"]!["state"]!.GetValue<string>());
+        Assert.Equal("6aed4529f2cde9ba49c8c848", doc["handshake"]!["config"]!["MasterkeyId"]!.GetValue<string>());
+        Assert.Equal("Faulted", doc["groups"]!["Feed"]!["state"]!.GetValue<string>());
         Assert.NotNull(doc["groups"]!["Feed"]!["faultedAt"]);
-        Assert.Contains("boom", (string)doc["groups"]!["Feed"]!["lastError"]!);
-        Assert.Equal("Missing", (string)doc["groups"]!["Hud"]!["state"]!);
-        Assert.Equal(JTokenType.Null, doc["feedSnapshot"]!.Type);
-        var log = (JArray)doc["recentLog"]!;
+        Assert.Contains("boom", doc["groups"]!["Feed"]!["lastError"]!.GetValue<string>());
+        Assert.Equal("Missing", doc["groups"]!["Hud"]!["state"]!.GetValue<string>());
+        Assert.True(doc.ContainsKey("feedSnapshot"));
+        Assert.Null(doc["feedSnapshot"]);
+        var log = doc["recentLog"]!.AsArray();
         Assert.Equal(200, log.Count);
-        Assert.Equal("line 249", (string)log.Last!);
+        Assert.Equal("line 249", log[log.Count - 1]!.GetValue<string>());
     }
 
     [Fact]
@@ -153,22 +152,22 @@ public class GroupFaultTimeTests
     }
 }
 
-// client build 取二進位欄位，不受遊戲內 Mono 少一個字元的版本字串影響
+// client build 取二進位欄位，不受少一個字元的版本字串影響
 public class ClientBuildFromTests
 {
     [Theory]
-    [InlineData(40743, "0.16.9.4074", 40743)] // 實際讀到的字串
-    [InlineData(40743, "0.16.9.40743", 40743)]
-    [InlineData(0, "0.16.9.40743", 40743)]   // 二進位欄位取不到時退回字串
+    [InlineData(48982, "1.3.5.4898", 48982)] // 少最後一個字元的字串（舊版 Mono 的讀法）
+    [InlineData(48982, "1.3.5.48982", 48982)]
+    [InlineData(0, "1.3.5.48982", 48982)]   // 二進位欄位取不到時退回字串
     [InlineData(0, "", null)]
     [InlineData(0, null, null)]
-    [InlineData(0, "0.16.9.x", null)]
+    [InlineData(0, "1.3.5.x", null)]
     public void PrefersTheNumericField(int privatePart, string? fileVersion, int? expected) =>
         Assert.Equal(expected, VersionGateLogic.ClientBuildFrom(privatePart, fileVersion));
 
     [Fact]
     public void TheMonoStringAloneWouldFailTheGate() =>
-        Assert.Equal(GateKind.BuildMismatch, VersionGateLogic.Evaluate(VersionGateLogic.ClientBuildFrom(0, "0.16.9.4074"), "4.1.3").Kind);
+        Assert.Equal(GateKind.BuildMismatch, VersionGateLogic.Evaluate(VersionGateLogic.ClientBuildFrom(0, "1.3.5.4898"), "5.0.0").Kind);
 }
 
 // 主選單通知要等主選單目前可見且穩定 1.5 秒（MenuUI 在載入畫面就已建立）

@@ -1,13 +1,14 @@
+using System;
 using System.Diagnostics;
-using UnityEngine.Profiling;
 
 namespace Masterkey.Client.Framework
 {
     /// <summary>
     /// 效能量測，只在 Debug.Verbose 時作用：
     /// <list type="bullet">
-    /// <item>每幀配置：Masterkey 作用中時，本模組每幀的程式（FeedBridge.Tick、HUD）前後的 Mono heap 差。raid 中遊戲關閉 GC，
-    /// 差值就是配置量。離開下掛模式時寫一行摘要；第一次使用時先配置 4096 bytes 校準，確認量得到。</item>
+    /// <item>每幀配置：Masterkey 作用中時，本模組每幀的程式（FeedBridge.Tick、HUD）在主執行緒上配置的 managed 記憶體
+    /// （<see cref="GC.GetAllocatedBytesForCurrentThread"/>，plugin 跑在 CoreCLR，不在遊戲的 IL2CPP heap）。
+    /// 離開下掛模式時寫一行摘要；第一次使用時先配置 4096 bytes 校準，確認量得到。</item>
     /// <item>每次擊發的邏輯耗時：扳機的狀態機處理（FeedBridge.Trigger）加上瞄準修正（FiringShot.Begin），不含原生彈道。</item>
     /// </list>
     /// 上限：每幀 0 bytes、每發 0.5 ms。
@@ -23,7 +24,7 @@ namespace Masterkey.Client.Framework
 
         public static bool Enabled => Runtime.Current?.Settings.Verbose == true;
 
-        public static long HeapNow() => Profiler.GetMonoUsedSizeLong();
+        public static long AllocatedNow() => GC.GetAllocatedBytesForCurrentThread();
 
         /// <summary>一幀中本模組程式的配置量（Masterkey 作用中時才呼叫）。</summary>
         public static void Frame(long allocatedBytes)
@@ -63,10 +64,10 @@ namespace Masterkey.Client.Framework
         private static void Calibrate()
         {
             _calibrated = true;
-            var before = HeapNow();
+            var before = AllocatedNow();
             var probe = new byte[4096];
-            var delta = HeapNow() - before;
-            Runtime.Current?.Log.Debug($"perf: heap probe calibration {probe.Length}B -> {delta}B measured");
+            var delta = AllocatedNow() - before;
+            Runtime.Current?.Log.Debug($"perf: allocation probe calibration {probe.Length}B -> {delta}B measured");
         }
     }
 }

@@ -2,7 +2,7 @@ using System;
 using System.Text;
 using System.Threading.Tasks;
 using Masterkey.Logic.Framework;
-using SPT.Common.Http;
+using SPTushonka.Common.Http;
 
 namespace Masterkey.Client.Framework
 {
@@ -31,7 +31,7 @@ namespace Masterkey.Client.Framework
                 HandshakeResult result;
                 try
                 {
-                    var http = new SPT.Common.Http.Client(RequestHandler.Host, RequestHandler.SessionId, 0);
+                    var http = new SPTushonka.Common.Http.Client(RequestHandler.Host, RequestHandler.SessionId, 0);
                     result = await HandshakeRunner.RunAsync(
                         async () => Encoding.UTF8.GetString(await http.GetAsync(Route).ConfigureAwait(false)),
                         seconds => Task.Delay(TimeSpan.FromSeconds(seconds)),

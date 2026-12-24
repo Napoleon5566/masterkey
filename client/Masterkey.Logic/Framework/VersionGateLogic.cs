@@ -42,8 +42,8 @@ namespace Masterkey.Logic.Framework
 
         /// <summary>
         /// client build 取 exe 版本資源中二進位欄位的第 4 段（<c>FilePrivatePart</c>）。
-        /// 不用版本字串：遊戲內的 Mono 讀字串時會少最後一個字元，<c>0.16.9.40743</c> 變成 <c>0.16.9.4074</c>
-        /// （BepInEx 的 <c>Running under Unity v0.16.9.4074</c> 也是同一個問題）。二進位欄位為 0 時才退回字串。
+        /// 優先用二進位欄位：舊版遊戲以 Mono 執行時，讀版本字串會少最後一個字元（<c>0.16.9.40743</c> 變成 <c>0.16.9.4074</c>）。
+        /// 二進位欄位為 0 時才退回字串。
         /// </summary>
         public static int? ClientBuildFrom(int filePrivatePart, string? fileVersion)
         {
@@ -52,7 +52,7 @@ namespace Masterkey.Logic.Framework
             return int.TryParse(parts[parts.Length - 1], out var build) && build > 0 ? build : (int?)null;
         }
 
-        /// <summary><c>4.1.3+aab4874c</c> → <c>4.1.3</c>；不是三段數字時回傳 null。</summary>
+        /// <summary><c>5.0.0+aab4874c</c> → <c>5.0.0</c>；不是三段數字時回傳 null。</summary>
         public static string? Normalize(string? version)
         {
             if (string.IsNullOrWhiteSpace(version)) return null;

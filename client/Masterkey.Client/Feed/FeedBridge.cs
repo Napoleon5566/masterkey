@@ -54,7 +54,6 @@ namespace Masterkey.Client.Feed
         private bool _pumpAfterFire;
         private bool _casingEjected;
         private bool _shellLoop;
-        private static AccessTools.FieldRef<Player, Action<int, int, int, string, bool>>? _showAmmoDetails;
 
         public FeedBridge(Runtime runtime)
         {
@@ -115,10 +114,13 @@ namespace Masterkey.Client.Feed
             // 那樣會把彈倉內的一發搬到另一格卻當成新彈。這裡以同樣的條件重建，並排除 Masterkey 自己格子內的彈藥。
             var launcher = controller.UnderbarrelWeapon;
             var own = new HashSet<string>(launcher.Chambers.Where(c => c.ContainedItem != null).Select(c => c.ContainedItem.Id));
-            var reachable = new List<Ammo>();
-            controller.Player().InventoryController.GetReachableItemsOfTypeNonAlloc(reachable,
-                a => a.StackObjectsCount > 0 && launcher.Chamber.CanAccept(a) && a.CheckAction(null).Succeeded);
-            var usable = reachable.Where(a => !own.Contains(a.Id)).ToList();
+            // 遊戲的集合與委派是 IL2CPP 型別（Il2CppSystem.*），不能直接傳 System.Collections 的 List。
+            var reachable = new Il2CppSystem.Collections.Generic.List<Ammo>();
+            controller.Player().InventoryController.GetReachableItemsOfTypeNonAlloc<Ammo>(reachable.Cast<Il2CppSystem.Collections.Generic.IList<Ammo>>(),
+                (Il2CppSystem.Predicate<Ammo>)(a => a.StackObjectsCount > 0 && launcher.Chamber.CanAccept(a) && a.CheckAction(null).Succeeded));
+            var usable = new Il2CppSystem.Collections.Generic.List<Ammo>();
+            for (var i = 0; i < reachable.Count; i++)
+                if (!own.Contains(reachable[i].Id)) usable.Add(reachable[i]);
             if (usable.Count != reachable.Count)
                 _runtime.Log.Info($"reload source: excluded {reachable.Count - usable.Count} stack(s) held by the Masterkey itself");
             if (usable.Count == 0)
@@ -127,7 +129,7 @@ namespace Masterkey.Client.Feed
                 callback?.Succeed();
                 return false;
             }
-            ammoPack = new AmmoPack(usable);
+            ammoPack = new AmmoPack(usable.Cast<Il2CppSystem.Collections.Generic.IList<Ammo>>());
 
             if (_machine!.State.Action is Reloading)
             {
@@ -220,27 +222,26 @@ namespace Masterkey.Client.Feed
             var state = Ensure(controller).State;
             var player = controller.Player();
             if (!player.FirstPersonPointOfView) return;
-            // OnShowAmmoDetails 是 event，外部只能經由委派欄位呼叫（Action<int,int,int,string,bool>）。
-            _showAmmoDetails ??= AccessTools.FieldRefAccess<Player, Action<int, int, int, string, bool>>("OnShowAmmoDetails");
+            // OnShowAmmoDetails 是 event，外部只能經由它的委派欄位呼叫；interop 把欄位公開成 OnShowAmmoDetailsField。
             if (_runtime.Settings.HudStyle == HudStyle.Native)
             {
                 // Native：比照原生 870（只算彈倉、依彈匣技能估算、說明是下一發的彈種）。
                 var native = FeedText.NativeCheck(state, _machine!.Config, player.Profile.MagDrillsMastering);
                 var next = native.NextTpl == null ? null : AmmoName(controller, native.NextTpl);
-                _showAmmoDetails(player)?.Invoke(native.Count, native.Max, native.Mastering, next!, native.Folding);
+                player.OnShowAmmoDetailsField?.Invoke(native.Count, native.Max, native.Mastering, next!, native.Folding);
                 return;
             }
-            var chambered = controller.UnderbarrelWeapon.Chamber.ContainedItem as Ammo;
+            var chambered = GameAccess.As<Ammo>(controller.UnderbarrelWeapon.Chamber.ContainedItem);
             var (count, max) = FeedText.Totals(state, _machine!.Config);
             var details = FeedText.CheckAmmo(state, tpl => chambered != null && chambered.StringTemplateId == tpl ? chambered.Name.Localized() : null);
-            _showAmmoDetails(player)?.Invoke(count, max, 0, details, true);
+            player.OnShowAmmoDetailsField?.Invoke(count, max, 0, details, true);
         }
 
         /// <summary>膛與彈倉格中第一個符合模板的彈藥名稱（原生檢查彈藥的說明文字）；找不到時用模板 ID。</summary>
         private static string AmmoName(Player.FirearmController controller, string tpl)
         {
             foreach (var slot in controller.UnderbarrelWeapon.Chambers)
-                if (slot.ContainedItem is Ammo ammo && ammo.StringTemplateId == tpl) return ammo.Name.Localized();
+                if (GameAccess.As<Ammo>(slot.ContainedItem) is { } ammo && ammo.StringTemplateId == tpl) return ammo.Name.Localized();
             return tpl;
         }
 
@@ -298,7 +299,7 @@ namespace Masterkey.Client.Feed
         }
 
         private bool Matches(Player.FirearmController controller) =>
-            _machine != null && ReferenceEquals(controller, _controller) && controller.UnderbarrelWeapon?.Id == _launcherId;
+            _machine != null && GameAccess.Same(controller, _controller) && controller.UnderbarrelWeapon?.Id == _launcherId;
 
         /// <summary>
         /// 取得這把 Masterkey 的狀態機。第一次、換了一把、或閒置時物品資料和狀態不一致（倉庫操作、其他模組），
@@ -419,7 +420,7 @@ namespace Masterkey.Client.Feed
             }
             if (persisted)
             {
-                if (output.State.Chamber.Kind == ChamberKind.Live && launcher.Chamber.ContainedItem is Ammo chambered)
+                if (output.State.Chamber.Kind == ChamberKind.Live && GameAccess.As<Ammo>(launcher.Chamber.ContainedItem) is { } chambered)
                     UnderbarrelOf(controller).SetRoundIntoWeapon(chambered); // 膛內那發的模型
                 // 射擊動畫依 AmmoInChamber 決定擊發或空擊。原生只在 LauncherIdling.Start 設定它（AC/EFT/Player.cs:6603），
                 // 計時器裝填與泵動不會重跑 Start，不設的話膛空後裝填的第一發會播空擊而不擊發。
@@ -454,7 +455,7 @@ namespace Masterkey.Client.Feed
             loaded.Value.RaiseEvents(inventory, CommandStatus.Begin);
             loaded.Value.RaiseEvents(inventory, CommandStatus.Succeed);
             // 從一疊中拆出一發時，結果的 Item 是原本那一疊，不是放進格子的那一發；一律讀格子裡實際的物品。
-            if (!(launcher.Chambers[slot].ContainedItem is Ammo ammo)) throw new FeedPersistenceException($"slot {slot} is empty after loading");
+            if (!(GameAccess.As<Ammo>(launcher.Chambers[slot].ContainedItem) is { } ammo)) throw new FeedPersistenceException($"slot {slot} is empty after loading");
             Dispatch(new ShellInserted(FeedPersistence.RoundOf(ammo), pack.AmmoCount > 0));
         }
 
@@ -464,7 +465,7 @@ namespace Masterkey.Client.Feed
         /// </summary>
         private void LogMainWeapon(Player.FirearmController controller, string when)
         {
-            if (!_runtime.Settings.Verbose || !(controller.Item is Weapon weapon)) return;
+            if (!_runtime.Settings.Verbose || !(GameAccess.As<Weapon>(controller.Item) is { } weapon)) return;
             _runtime.Log.Debug($"main weapon at {when}: mag={weapon.GetCurrentMagazineCount()} chamber={weapon.ChamberAmmoCount} " +
                                $"durability={weapon.Repairable?.Durability ?? -1:F2} overheat={weapon.MalfState.LastShotOverheat:F2}");
         }

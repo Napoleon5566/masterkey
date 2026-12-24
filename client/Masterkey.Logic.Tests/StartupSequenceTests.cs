@@ -69,25 +69,25 @@ public class StartupSequenceTests
     [Fact]
     public void Spt416TouchesNothing()
     {
-        var r = Start(40743, "4.1.6");
+        var r = Start(48982, "4.1.6");
         Assert.Equal(0, r.Locator.Calls);
         Assert.Empty(r.Applier.Applied);
         Assert.Equal(0, r.Handshake.Calls);
         Assert.All(GroupStateMachine.Order, g => Assert.Equal(GroupState.Disabled, r.Sequence.Groups[g]));
-        Assert.Equal(new[] { ("MK-C005", "Masterkey disabled: unsupported SPT version 4.1.6 (requires 4.1.3)") }, r.Notify.Shown);
+        Assert.Equal(new[] { ("MK-C005", "Masterkey disabled: unsupported SPT version 4.1.6 (requires 5.0.0)") }, r.Notify.Shown);
     }
 
     // 對照組：版本相符時正常套用
     [Fact]
-    public void Spt413ResolvesShakesHandsAndApplies()
+    public void SupportedVersionResolvesShakesHandsAndApplies()
     {
-        var r = Start(40743, "4.1.3+aab4874c");
+        var r = Start(48982, "5.0.0+aab4874c");
         Assert.Equal(1, r.Locator.Calls);
         Assert.Equal(1, r.Handshake.Calls);
         Assert.Equal(GroupStateMachine.Order, r.Applier.Applied);
         Assert.Empty(r.Notify.Shown);
-        Assert.Equal("I client build 40743 OK", r.Log.Lines[0]);
-        Assert.Equal("I SPT 4.1.3 OK", r.Log.Lines[1]);
+        Assert.Equal("I client build 48982 OK", r.Log.Lines[0]);
+        Assert.Equal("I SPT 5.0.0 OK", r.Log.Lines[1]);
         Assert.Contains("I patch groups: Core=On Feed=On Firing=On Animation=On Hud=On", r.Log.Lines);
         Assert.Equal("ready", r.Sequence.HandshakeOutcome);
     }
@@ -111,7 +111,7 @@ public class StartupSequenceTests
     [InlineData("MK-C004")]
     public void FailedHandshakeAppliesNothing(string code)
     {
-        var r = Start(40743, "4.1.3", HandshakeResult.Fail(code, "detail"));
+        var r = Start(48982, "5.0.0", HandshakeResult.Fail(code, "detail"));
         Assert.Empty(r.Applier.Applied);
         Assert.Single(r.Notify.Shown);
         Assert.Equal(code, r.Notify.Shown[0].Code);
@@ -123,7 +123,7 @@ public class StartupSequenceTests
     [Fact]
     public void MissingFiringTargetIsLoggedAndNotified()
     {
-        var r = Start(40743, "4.1.3", setup: l => l.Result[GroupId.Firing] = new List<string> { "LauncherFire" });
+        var r = Start(48982, "5.0.0", setup: l => l.Result[GroupId.Firing] = new List<string> { "LauncherFire" });
         Assert.DoesNotContain(GroupId.Firing, r.Applier.Applied);
         Assert.Contains("W MK-C010 Firing: target not found: LauncherFire", r.Log.Lines);
         Assert.Contains("I patch groups: Core=On Feed=On Firing=Off(MK-C010) Animation=On Hud=On", r.Log.Lines);
@@ -134,15 +134,15 @@ public class StartupSequenceTests
     [Fact]
     public void RetryOnlyAfterAFailure()
     {
-        var failed = Start(40743, "4.1.3", HandshakeResult.Fail("MK-C004", "down"));
+        var failed = Start(48982, "5.0.0", HandshakeResult.Fail("MK-C004", "down"));
         Assert.True(failed.Sequence.RetryHandshake());
         Assert.Equal(2, failed.Handshake.Calls);
 
-        var ready = Start(40743, "4.1.3");
+        var ready = Start(48982, "5.0.0");
         Assert.False(ready.Sequence.RetryHandshake());
         Assert.Equal(1, ready.Handshake.Calls);
 
-        var gated = Start(40743, "4.1.6");
+        var gated = Start(48982, "4.1.6");
         Assert.False(gated.Sequence.RetryHandshake());
         Assert.Equal(0, gated.Handshake.Calls);
     }
@@ -150,7 +150,7 @@ public class StartupSequenceTests
     [Fact]
     public void GroupsTheLocatorDidNotMentionCountAsResolved()
     {
-        var r = Start(40743, "4.1.3", setup: l => l.Result = new Dictionary<GroupId, IList<string>>());
+        var r = Start(48982, "5.0.0", setup: l => l.Result = new Dictionary<GroupId, IList<string>>());
         Assert.Equal(GroupStateMachine.Order, r.Applier.Applied);
     }
 }

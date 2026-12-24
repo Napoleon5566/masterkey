@@ -56,7 +56,7 @@ namespace Masterkey.Client.Patches.Firing
                 runtime.Log.Debug($"shot ammo={ammo.StringTemplateId} pellets={ammo.ProjectileCount} v0={ammo.InitialSpeed * launcher.SpeedFactor:F1} " +
                                   $"disp={launcher.TotalShotgunDispersion:F3} aim={(AimPoint.HasValue ? "sight" : "barrel")} " +
                                   // 原生後座 = ghost weapon 的 RecoilForceUp/Back × (1 + launcher 修正 + 主槍槍托修正)（ShotEffector.RecoilDelta）
-                                  $"recoilBase={launcher.RecoilBase:F0} stockDelta={(controller.Item as Weapon)?.StockRecoilDelta ?? 0:F3}" +
+                                  $"recoilBase={launcher.RecoilBase:F0} stockDelta={GameAccess.As<Weapon>(controller.Item)?.StockRecoilDelta ?? 0:F3}" +
                                   (plan.Warnings.Count > 0 ? " " + string.Join("; ", plan.Warnings) : ""));
             }
             if (watch != null) PerfWatch.Shot(watch.Elapsed.TotalMilliseconds); // 效能量測（含 Verbose 紀錄本身，偏保守）
@@ -94,7 +94,6 @@ namespace Masterkey.Client.Patches.Firing
     /// </summary>
     internal static class FiringSights
     {
-        private static AccessTools.FieldRef<ProceduralWeaponAnimation, bool>? _grenadeMode;
 
         public static void Prefix(object __instance, ref bool __state)
         {
@@ -105,19 +104,18 @@ namespace Masterkey.Client.Patches.Firing
 
         public static void Postfix(object __instance, bool __state)
         {
-            if (__state) _grenadeMode!((ProceduralWeaponAnimation)__instance) = true;
+            if (__state) ((ProceduralWeaponAnimation)__instance)._isGrenadeMode = true;
         }
 
         private static bool Enter(ProceduralWeaponAnimation pwa)
         {
-            _grenadeMode ??= AccessTools.FieldRefAccess<ProceduralWeaponAnimation, bool>("_isGrenadeMode");
             var mode = Runtime.Current?.Settings.AimMode ?? AimMode.M203;
-            if (mode != AimMode.MainSight || !_grenadeMode(pwa)) return false;
+            if (mode != AimMode.MainSight || !pwa._isGrenadeMode) return false;
             var player = Singleton<GameWorld>.Instantiated ? Singleton<GameWorld>.Instance.MainPlayer : null;
-            var local = player != null && ReferenceEquals(player.ProceduralWeaponAnimation, pwa);
-            var masterkey = local && player!.HandsController is Player.FirearmController controller && FiringShot.IsMasterkey(controller.UnderbarrelWeapon);
+            var local = player != null && GameAccess.Same(player.ProceduralWeaponAnimation, pwa);
+            var masterkey = local && GameAccess.As<Player.FirearmController>(player!.HandsController) is { } controller && FiringShot.IsMasterkey(controller.UnderbarrelWeapon);
             if (!AimSights.UseMainSights(mode, true, local, masterkey)) return false;
-            _grenadeMode(pwa) = false;
+            pwa._isGrenadeMode = false;
             return true;
         }
     }
@@ -148,7 +146,7 @@ namespace Masterkey.Client.Patches.Firing
             Guard.Postfix(GroupId.Firing, () =>
             {
                 var runtime = Runtime.Current;
-                if (runtime == null || !runtime.Settings.Verbose || !(weapon is Launcher launcher) || !FiringShot.IsMasterkey(launcher)) return;
+                if (runtime == null || !runtime.Settings.Verbose || !(GameAccess.As<Launcher>(weapon as Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase) is { } launcher) || !FiringShot.IsMasterkey(launcher)) return;
                 runtime.Log.Debug($"native shot event: OnMakingShot weapon={launcher.WeaponTemplate.weapClass} ai=gun");
             });
     }

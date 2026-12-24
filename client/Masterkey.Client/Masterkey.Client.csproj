@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     Masterkey client plugin。裝在 BepInEx/plugins/Masterkey/。
-    SPT 4.1.3 client plugin 為 netstandard2.1；遊戲與 SPT 的組件一律 Private=false，不複製進輸出。
+    SPT 5.0 的遊戲以 IL2CPP 執行，plugin 由 BepInEx 6（CoreCLR .NET 10）載入，所以目標框架是 net10.0。
+    遊戲型別來自 BepInEx 第一次啟動遊戲時產生的 BepInEx/interop/。遊戲、BepInEx 與 SPT 的組件一律 Private=false，不複製進輸出。
   -->
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -13,14 +14,14 @@
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <MkSptRoot Condition="'$(MkSptRoot)' == ''">$(MK_SPT_ROOT)</MkSptRoot>
-    <Managed>$(MkSptRoot)\EscapeFromTarkov_Data\Managed</Managed>
+    <Interop>$(MkSptRoot)\BepInEx\interop</Interop>
     <BepCore>$(MkSptRoot)\BepInEx\core</BepCore>
-    <SptPlugins>$(MkSptRoot)\BepInEx\plugins\spt</SptPlugins>
+    <SptPlugins>$(MkSptRoot)\BepInEx\plugins\sptushonka</SptPlugins>
   </PropertyGroup>
 
   <Target Name="MkCheckSptRoot" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="'$(MkSptRoot)' == '' Or !Exists('$(Managed)\Assembly-CSharp.dll')"
-           Text="MK_SPT_ROOT is not set or is not an SPT install (missing $(Managed)\Assembly-CSharp.dll)" />
+    <Error Condition="'$(MkSptRoot)' == '' Or !Exists('$(Interop)\Assembly-CSharp.dll')"
+           Text="MK_SPT_ROOT is not set, or BepInEx has not generated the interop assemblies yet (missing $(Interop)\Assembly-CSharp.dll; start the game once)" />
   </Target>
 
   <ItemGroup>
@@ -28,21 +29,14 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="BepInEx"><HintPath>$(BepCore)\BepInEx.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Core"><HintPath>$(BepCore)\BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.Common"><HintPath>$(BepCore)\BepInEx.Unity.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>$(BepCore)\BepInEx.Unity.IL2CPP.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SemanticVersioning"><HintPath>$(BepCore)\SemanticVersioning.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(BepCore)\0Harmony.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Assembly-CSharp"><HintPath>$(Managed)\Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Comfort"><HintPath>$(Managed)\Comfort.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Sirenix.Serialization"><HintPath>$(Managed)\Sirenix.Serialization.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Unity.TextMeshPro"><HintPath>$(Managed)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.UI"><HintPath>$(Managed)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(Managed)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Managed)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine"><HintPath>$(Managed)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.CoreModule"><HintPath>$(Managed)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.PhysicsModule"><HintPath>$(Managed)\UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="UnityEngine.AnimationModule"><HintPath>$(Managed)\UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="AnimationSystem.Types"><HintPath>$(Managed)\AnimationSystem.Types.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="spt-common"><HintPath>$(SptPlugins)\spt-common.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="spt-reflection"><HintPath>$(SptPlugins)\spt-reflection.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>$(BepCore)\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>$(BepCore)\Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="SPTushonka.Common"><HintPath>$(SptPlugins)\SPTushonka.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="$(Interop)\*.dll" Private="false" />
   </ItemGroup>
 </Project>

@@ -89,7 +89,7 @@ foreach ($p in @(Get-Process -Name 'EscapeFromTarkov', 'SPT.Server' -ErrorAction
 if ($running.Count -gt 0) { Fail 65 ("running from this install: " + (($running | Select-Object -Unique) -join ', ') + "; close it first") }
 
 if ([string]::IsNullOrEmpty($OutputDir)) { $OutputDir = Join-Path $RepoRoot 'server\Masterkey.Server\bin\Release\net10.0' }
-if ([string]::IsNullOrEmpty($ClientOutputDir)) { $ClientOutputDir = Join-Path $RepoRoot 'client\Masterkey.Client\bin\Release\netstandard2.1' }
+if ([string]::IsNullOrEmpty($ClientOutputDir)) { $ClientOutputDir = Join-Path $RepoRoot 'client\Masterkey.Client\bin\Release\net10.0' }
 if (-not $NoBuild) {
     $projects = @('server\Masterkey.Server\Masterkey.Server.csproj', 'client\Masterkey.Client\Masterkey.Client.csproj')
     if ($ClientOnly) { $projects = @('client\Masterkey.Client\Masterkey.Client.csproj') }
