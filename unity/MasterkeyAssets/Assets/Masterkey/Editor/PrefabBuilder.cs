@@ -21,7 +21,7 @@ namespace Masterkey.Build
             return material;
         }
 
-        // 自製零件用本專案的貼圖（tools/unity/make_textures.py 產生），欄位同 870 的 shader。
+        // 自製零件用本專案的貼圖（tools/unity/make_textures.py 產生），欄位同範本材質（M203 固定架）的 shader。
         public static readonly string[][] TextureSlots =
         {
             new[] { "_MainTex", "_diff" }, new[] { "_BumpMap", "_nrm" }, new[] { "_SpecMap", "_gloss" },

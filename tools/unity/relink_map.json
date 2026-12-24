@@ -18,8 +18,8 @@
     ]
   },
   "authoredShader": {
-    "gameKey": "assets/content/weapons/m870/client_assets.bundle",
-    "material": "weapon_remington_model_870_12g_LOD0",
+    "gameKey": "assets/content/weapons/m203/client_assets.bundle",
+    "material": "launcher_ar15_colt_m203_40x46_LOD0",
     "materials": [
       "mk_metal",
       "mk_anodized",
