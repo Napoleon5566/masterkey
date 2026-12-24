@@ -30,7 +30,8 @@ namespace Masterkey.Client.Patches.Core
         // 遊戲型別只在這裡出現：遊戲更新後 JIT 失敗會在 Guard 的 try 內拋出，群組改為 Faulted，而不是讓遊戲崩潰。
         private static bool HoldsMasterkey(object operation, string masterkeyId)
         {
-            var launcher = ((Player.FirearmController.FirearmOperation)operation).Controller?.UnderbarrelWeapon;
+            var idling = GameAccess.As<Player.FirearmController.Idling>(operation as Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase);
+            var launcher = idling?.Controller?.UnderbarrelWeapon;
             return launcher != null && launcher.TemplateId.ToString() == masterkeyId;
         }
     }

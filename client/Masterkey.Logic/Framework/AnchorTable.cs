@@ -85,10 +85,12 @@ namespace Masterkey.Logic.Framework
             "EFT.Player+FirearmController+LauncherFire", "OnFireEndEvent", new string[0], "SwitchToIdling");
 
         // ---- Hud----
-        // launcher 模式按檢查彈藥（Alt+T）落到基底 FirearmOperation.CheckAmmo（ProhibitedCall，回傳 false，
-        // AC/EFT/Player.cs:3997）；Masterkey 時改為以原生的 OnShowAmmoDetails 顯示膛與彈倉。
+        // 檢查彈藥（Alt+T）的入口 FirearmController.CheckAmmo 轉給 CurrentOperation.CheckAmmo（EFT/Player.cs:13969）；
+        // launcher 模式落到基底 FirearmOperation.CheckAmmo（ProhibitedCall，回傳 false）。Masterkey 時改為以原生的
+        // OnShowAmmoDetails 顯示膛與彈倉。不直接 patch 基底方法：IL2CPP 把它和 CheckFireMode、CheckChamber、
+        // ToggleLauncher、ToggleBipod 合併成同一份原生程式，按射擊模式或腳架鍵也會進 patch。
         public static readonly AnchorSpec HudCheckAmmo = new AnchorSpec(GroupId.Hud, "HudCheckAmmo", "C-16",
-            "EFT.Player+FirearmController+FirearmOperation", "CheckAmmo", new string[0], "ProhibitedCall");
+            "EFT.Player+FirearmController", "CheckAmmo", new string[0], "CheckAmmo");
 
         // 物品視窗的列名用 Slot.Name.Localized()（AC/EFT.UI.DragAndDrop/ModSlotView.cs:201），
         // patron_in_weapon_001～003 都收斂成 PATRON_IN_WEAPON 而顯示 CHAMBER；Masterkey 的彈倉格改用 Slot.ID 查 locale。

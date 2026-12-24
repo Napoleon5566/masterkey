@@ -8,17 +8,17 @@ namespace Masterkey.Client.Patches.Hud
 {
     /// <summary>
     /// launcher 模式按檢查彈藥時，原生落到基底 <c>FirearmOperation.CheckAmmo</c> 而沒有任何顯示。
-    /// 下掛是 Masterkey 且目前是 <c>LauncherIdling</c> 時，改由 FeedBridge 顯示膛與彈倉；其他情況照原生。
+    /// 掛在入口 <c>FirearmController.CheckAmmo</c>：下掛是 Masterkey 且目前 operation 是 <c>LauncherIdling</c> 時，
+    /// 改由 FeedBridge 顯示膛與彈倉；其他情況照原生。
     /// </summary>
     public static class HudCheckAmmoPatch
     {
-        public static bool Prefix(object __instance, ref bool __result)
+        public static bool Prefix(Player.FirearmController __instance, ref bool __result)
         {
             var handled = false;
             var proceed = Guard.Prefix(GroupId.Hud, () =>
             {
-                if (GameAccess.As<Player.FirearmController.LauncherIdling>(__instance as Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase) == null) return true;
-                if (!(FeedInput.For(__instance, out var controller) is FeedBridge bridge)) return true;
+                if (!(FeedInput.For<Player.FirearmController.LauncherIdling>(__instance.CurrentOperation, out var controller) is FeedBridge bridge)) return true;
                 bridge.ShowAmmoDetails(controller);
                 handled = true;
                 return false;

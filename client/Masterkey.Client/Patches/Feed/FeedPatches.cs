@@ -37,9 +37,17 @@ namespace Masterkey.Client.Patches.Feed
     {
         public static IFeedInput? Current { get; set; }
 
-        /// <summary>手上的下掛是 Masterkey 時回傳 bridge 與 controller；否則 null（照原生）。</summary>
-        internal static IFeedInput? For(object operation, out Player.FirearmController controller) =>
-            ForController(((Player.FirearmController.FirearmOperation)operation).Controller, out controller);
+        /// <summary>
+        /// 手上的下掛是 Masterkey、且 operation 的原生類別是 <typeparamref name="TOperation"/> 時回傳 bridge 與 controller；否則 null（照原生）。
+        /// IL2CPP 會把本體相同的方法合併成同一份原生程式，patch 也會收到其他類別的呼叫，所以先確認原生類別。
+        /// </summary>
+        internal static IFeedInput? For<TOperation>(object operation, out Player.FirearmController controller)
+            where TOperation : Player.FirearmController.FirearmOperation
+        {
+            controller = null!;
+            var op = GameAccess.As<TOperation>(operation as Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase);
+            return op == null ? null : ForController(op.Controller, out controller);
+        }
 
         internal static IFeedInput? ForController(Player.FirearmController target, out Player.FirearmController controller)
         {
@@ -55,13 +63,13 @@ namespace Masterkey.Client.Patches.Feed
     public static class FeedTriggerPatch
     {
         public static bool Prefix(object __instance, bool pressed) =>
-            Guard.Prefix(GroupId.Feed, () => FeedInput.For(__instance, out var c) is not { } input || input.Trigger(c, pressed));
+            Guard.Prefix(GroupId.Feed, () => FeedInput.For<Player.FirearmController.LauncherIdling>(__instance, out var c) is not { } input || input.Trigger(c, pressed));
     }
 
     public static class FeedReloadPatch
     {
         public static bool Prefix(object __instance, AmmoPack ammoPack, Callback callback) =>
-            Guard.Prefix(GroupId.Feed, () => FeedInput.For(__instance, out var c) is not { } input || input.Reload(c, ammoPack, callback));
+            Guard.Prefix(GroupId.Feed, () => FeedInput.For<Player.FirearmController.LauncherIdling>(__instance, out var c) is not { } input || input.Reload(c, ammoPack, callback));
     }
 
     /// <summary>
@@ -81,7 +89,7 @@ namespace Masterkey.Client.Patches.Feed
             bool? handled = null;
             var proceed = Guard.Prefix(GroupId.Feed, () =>
             {
-                handled = FeedInput.For(__instance, out var c)?.CheckChamber(c);
+                handled = FeedInput.For<Player.FirearmController.LauncherIdling>(__instance, out var c)?.CheckChamber(c);
                 return handled == null;
             });
             if (!proceed && handled != null) __result = handled.Value;
@@ -95,7 +103,7 @@ namespace Masterkey.Client.Patches.Feed
         public static bool Prefix(object __instance) =>
             Guard.Prefix(GroupId.Feed, () =>
             {
-                FeedInput.For(__instance, out var c)?.SwitchOut(c);
+                FeedInput.For<Player.FirearmController.LauncherIdling>(__instance, out var c)?.SwitchOut(c);
                 return true;
             });
     }
@@ -103,12 +111,12 @@ namespace Masterkey.Client.Patches.Feed
     public static class FeedInventoryPatch
     {
         public static void Postfix(object __instance, bool opened) =>
-            Guard.Postfix(GroupId.Feed, () => FeedInput.For(__instance, out var c)?.InventoryOpened(c, opened));
+            Guard.Postfix(GroupId.Feed, () => FeedInput.For<Player.FirearmController.LauncherIdling>(__instance, out var c)?.InventoryOpened(c, opened));
     }
 
     public static class FeedFireEndPatch
     {
         public static void Postfix(object __instance) =>
-            Guard.Postfix(GroupId.Feed, () => FeedInput.For(__instance, out var c)?.FireEnded(c));
+            Guard.Postfix(GroupId.Feed, () => FeedInput.For<Player.FirearmController.LauncherFire>(__instance, out var c)?.FireEnded(c));
     }
 }
