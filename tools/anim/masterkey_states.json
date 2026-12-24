@@ -17,7 +17,7 @@
       "placeholder": "m203_fire",
       "layerWeightFrom": null,
       "layerWeight": {
-        "_comment": "收槍期間第 2 層權重為 0，否則瞄具距離層蓋掉 Weapon_anim_override，收槍不生效。2026-11-16 泵動 0.8 秒：收槍 0～0.275 收到底、0.75～1 放回。",
+        "_comment": "收槍期間瞄具距離層（Leveling）權重為 0，否則瞄具距離層蓋掉 Weapon_anim_override，收槍不生效。2026-11-16 泵動 0.8 秒：收槍 0～0.275 收到底、0.75～1 放回。",
         "start": 1,
         "end": 1,
         "keys": [
@@ -79,7 +79,7 @@
       ]
     },
     {
-      "_comment": "開鏡時的泵動：不收槍、不降第 2 層，瞄準鏡不動；手伸到可達處，護木往後拉時滑進手裡。事件、時間點與 MK PUMP 相同。",
+      "_comment": "開鏡時的泵動：不收槍、不降瞄具距離層，瞄準鏡不動；手伸到可達處，護木往後拉時滑進手裡。事件、時間點與 MK PUMP 相同。",
       "name": "MK PUMP ADS",
       "clip": "mk_pump_ads",
       "lengthSec": 0.8,
@@ -697,7 +697,7 @@
   ],
   "replaceTrees": [
     {
-      "_comment": "瞄具距離層（Leveling、Sight）的 blend tree：M203 的 6 個距離 clip 在第 2 層只把 Weapon_anim_override 固定在原點，刻度在第 3 層的 levering_bone（Masterkey 沒有）。換成同一個固定 clip（weaponRest），畫面不變。"
+      "_comment": "瞄具距離層（Leveling、Sight）的 blend tree：M203 的 6 個距離 clip 在 Leveling 層只把 Weapon_anim_override 固定在原點，刻度在 Sight 層的 levering_bone（Masterkey 沒有）。換成同一個固定 clip（weaponRest），畫面不變。"
     },
     {
       "layer": "Leveling",

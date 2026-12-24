@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from anim_state_events import blocks, clip_index, field, parse_event_lists  # noqa: E402
 
+LEGACY_WEIGHT_LAYER = 2
 REF = re.compile(r"\{fileID: (\d+)(?:, guid: ([0-9a-f]{32}))?")
 
 
@@ -94,7 +95,10 @@ def _transition(body: str, names: dict) -> dict:
 
 
 def _layer_weight(body: str) -> dict:
-    """`DefaultNamespace.LayerWeightStateController`：進入、更新、離開時設定 layer 2 的權重。"""
+    """`DefaultNamespace.LayerWeightStateController`：進入、更新、離開時設定某一層的權重。
+
+    目標層對整個 controller 只有一個，以名稱記在 base 的 `layerWeightTarget`，builder 換成層索引。
+    """
     keys = [{"time": float(t), "value": float(v), "inSlope": float(i), "outSlope": float(o), "weightedMode": int(w),
              "inWeight": float(iw), "outWeight": float(ow)}
             for t, v, i, o, w, iw, ow in re.findall(
@@ -119,6 +123,66 @@ def masks_from_game(tree: dict, names: dict[int, str]) -> list[list[dict]]:
             raise ValueError(f"{len(missing)} mask paths could not be named")
         out.append([{"path": names[m["m_PathHash"]], "weight": float(m["m_Weight"])} for m in entries])
     return out
+
+
+def layers_from_game(tree: dict, names: dict[int, str]) -> list[dict]:
+    """編譯好的遊戲 controller 每一層的名稱、預設權重、IK pass、遮罩，依遊戲的層順序。"""
+    masks = masks_from_game(tree, names)
+    out = []
+    for layer, mask in zip(tree["m_Controller"]["m_LayerArray"], masks):
+        d = layer["data"]
+        if d["m_Binding"] not in names:
+            raise ValueError(f"layer name hash {d['m_Binding']} could not be named")
+        out.append({"name": names[d["m_Binding"]], "defaultWeight": float(d["m_DefaultWeight"]),
+                    "ikPass": bool(d["m_IKPass"]), "mask": mask})
+    return out
+
+
+def apply_game_layout(base: dict, game_layers: list[dict], weight_target: int | None) -> None:
+    """照遊戲 controller 的層編排改寫 base（就地修改）。
+
+    遊戲讀手部狀態用的是固定的層索引，層的順序必須和遊戲的同款 controller 相同：只留遊戲有的層、照遊戲順序，
+    預設權重、IK pass、遮罩取遊戲的值。被拿掉的層不得有狀態。`weight_target` 是遊戲層權重元件的目標層索引
+    （同一 controller 只有一個值；沒有這個欄位的版本傳 None，沿用提取時的目標）。
+    """
+    by_name = {l["name"]: l for l in base["layers"]}
+    missing = [g["name"] for g in game_layers if g["name"] not in by_name]
+    if missing:
+        raise ValueError(f"game layers {missing} are not in the extracted controller")
+    kept = {g["name"] for g in game_layers}
+    dropped = [l["name"] for l in base["layers"] if l["name"] not in kept and l["states"]]
+    if dropped:
+        raise ValueError(f"extracted layers {dropped} have states but are not in the game controller")
+    layers = []
+    for g in game_layers:
+        layer = by_name[g["name"]]
+        layer.update(defaultWeight=g["defaultWeight"], ikPass=g["ikPass"], mask=g["mask"])
+        layers.append(layer)
+    base["layers"] = layers
+    if weight_target is not None:
+        if not 0 <= weight_target < len(layers):
+            raise ValueError(f"layer weight target {weight_target} is outside the {len(layers)} game layers")
+        base["layerWeightTarget"] = layers[weight_target]["name"]
+    elif base.get("layerWeightTarget") and base["layerWeightTarget"] not in kept:
+        raise ValueError(f"layer weight target {base['layerWeightTarget']} is not in the game controller")
+
+
+def read_weight_targets(bundle: Path) -> set[int]:
+    """遊戲 bundle 內層權重元件（有 TargetLayerIndex 欄位的 StateMachineBehaviour）的目標層索引。"""
+    import UnityPy
+
+    env = UnityPy.load(str(bundle))
+    targets = set()
+    for o in env.objects:
+        if o.type.name != "MonoBehaviour":
+            continue
+        try:
+            t = o.read_typetree()
+        except Exception:  # noqa: BLE001 - 沒有型別樹的元件與本工具無關
+            continue
+        if "TargetLayerIndex" in t and "LayerWeight" in t:
+            targets.add(int(t["TargetLayerIndex"]))
+    return targets
 
 
 def read_game_controller(bundle: Path, name: str) -> tuple[dict, dict[int, str]]:
@@ -199,7 +263,9 @@ def controller(text: str, static_text: str, clips: dict) -> dict:
             "anyStateTransitions": [_transition(ctrl[t][1], names) for t in _refs(sm, "m_AnyStateTransitions")],
             "mask": [],
         })
-    return {"name": field(root, "m_Name") or "", "parameters": params, "layers": layers}
+    # 提取來源（舊版遊戲）的層權重元件固定設定第 2 層。
+    target = layers[LEGACY_WEIGHT_LAYER]["name"] if len(layers) > LEGACY_WEIGHT_LAYER else ""
+    return {"name": field(root, "m_Name") or "", "parameters": params, "layers": layers, "layerWeightTarget": target}
 
 
 def state_hash(full_name: str) -> int:
@@ -219,7 +285,7 @@ def _mk_transition(to: str, trigger: str | None, has_exit: bool, exit_time: floa
 
 
 def _layer_weights(lw: dict) -> list[dict]:
-    """自訂第 2 層權重曲線（keys：[標準化時間, 權重]），格式同 LayerWeightStateController。"""
+    """自訂層權重曲線（目標為 layerWeightTarget，瞄具距離層 Leveling；keys：[標準化時間, 權重]），格式同 LayerWeightStateController。"""
     return [{"start": float(lw["start"]), "end": float(lw["end"]),
              "keys": [{"time": float(k[0]), "value": float(k[1]), "inSlope": 0.0, "outSlope": 0.0, "weightedMode": 0,
                        "inWeight": 1 / 3, "outWeight": 1 / 3} for k in lw["keys"]],
@@ -262,8 +328,8 @@ def add_masterkey(base: dict, design: dict) -> dict:
                                conditions=[], conditionList=[]))
         weights = []
         if d.get("layerWeight"):
-            # 自訂第 2 層權重曲線（[標準化時間, 權重]）。泵動要把整把槍往後收（Weapon_anim_override），
-            # 第 2 層（瞄具距離）權重 1 時會蓋掉它；原生在檢查、裝填等狀態同樣把權重降為 0。
+            # 自訂層權重曲線（[標準化時間, 權重]）。泵動要把整把槍往後收（Weapon_anim_override），
+            # 瞄具距離層（Leveling）權重 1 時會蓋掉它；原生在檢查、裝填等狀態同樣把權重降為 0。
             weights = _layer_weights(d["layerWeight"])
         elif d.get("layerWeightFrom"):
             src = next((s for s in layer["states"] if s["name"] == d["layerWeightFrom"]), None)
@@ -309,7 +375,7 @@ def add_masterkey(base: dict, design: dict) -> dict:
         st["motion"] = {"clip": r["clip"], "lengthSec": float(r["lengthSec"]), "placeholder": st["motion"]["clip"],
                         "loop": bool(r.get("loop", False))}
         if r.get("layerWeight"):
-            # 收槍（weaponPull）要第 2 層權重為 0 才生效；原生卸彈（DISCHARGE INV）沒有降權重。
+            # 收槍（weaponPull）要瞄具距離層（Leveling）權重為 0 才生效；原生卸彈（DISCHARGE INV）沒有降權重。
             st["layerWeights"] = _layer_weights(r["layerWeight"])
         if r.get("sounds") and not st["behaviour"]:
             raise ValueError(f"replace: {r['state']} has no event component for its sounds")
@@ -368,11 +434,11 @@ def main(argv: list[str] | None = None) -> int:
         base = controller(args.m203[0].read_text(encoding="utf-8", errors="ignore"),
                           args.m203[1].read_text(encoding="utf-8", errors="ignore"), clip_index(args.project))
         if args.game_bundle:
-            masks = masks_from_game(*read_game_controller(args.game_bundle, base["name"]))
-            if len(masks) != len(base["layers"]):
-                raise ValueError(f"game controller has {len(masks)} layers, extracted has {len(base['layers'])}")
-            for layer, mask in zip(base["layers"], masks):
-                layer["mask"] = mask
+            targets = read_weight_targets(args.game_bundle)
+            if len(targets) > 1:
+                raise ValueError(f"game layer weight components target several layers {sorted(targets)}")
+            apply_game_layout(base, layers_from_game(*read_game_controller(args.game_bundle, base["name"])),
+                              next(iter(targets)) if targets else None)
         if args.masterkey:
             masterkey = add_masterkey(base, json.loads(args.masterkey.read_text(encoding="utf-8")))
     except (OSError, ValueError, KeyError, StopIteration) as exc:

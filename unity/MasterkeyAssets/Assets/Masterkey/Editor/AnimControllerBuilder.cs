@@ -83,6 +83,7 @@ namespace Masterkey.Build
                 });
             }
             controller.layers = layers.ToArray();
+            var weightTarget = WeightTarget(spec);
 
             for (var i = 0; i < spec.layers.Length; i++)
             {
@@ -104,7 +105,7 @@ namespace Masterkey.Build
                     if (s.motion != null && !string.IsNullOrEmpty(s.motion.placeholder) && state.motion is AnimationClip stand && stand.name != s.motion.clip)
                         state.speed = s.speed * stand.length / s.motion.lengthSec; // 暫代 clip 以速度對齊目標時長
                     if (s.behaviour != null && !string.IsNullOrEmpty(s.behaviour.fullName)) AddEvents(state, s.behaviour, data);
-                    foreach (var w in s.layerWeights ?? new LayerWeight[0]) AddLayerWeight(state, w);
+                    foreach (var w in s.layerWeights ?? new LayerWeight[0]) AddLayerWeight(state, w, weightTarget);
                     states[s.name] = state;
                 }
                 if (!string.IsNullOrEmpty(l.defaultState)) machine.defaultState = states[l.defaultState];
@@ -160,10 +161,22 @@ namespace Masterkey.Build
             return mask;
         }
 
-        /// <summary>DefaultNamespace.LayerWeightStateController：照原生在狀態中設定 layer 2 的權重。</summary>
-        private static void AddLayerWeight(AnimatorState state, LayerWeight w)
+        /// <summary>
+        /// 層權重元件的目標層索引。規格以名稱記錄（遊戲版本之間層的順序會變），有任何狀態使用層權重時名稱必須存在。
+        /// </summary>
+        private static int WeightTarget(SpecBase spec)
+        {
+            var index = Array.FindIndex(spec.layers, l => l.name == spec.layerWeightTarget);
+            var used = spec.layers.Any(l => l.states.Any(s => s.layerWeights != null && s.layerWeights.Length > 0));
+            if (used && index < 0) throw new InvalidOperationException($"layer weight target '{spec.layerWeightTarget}' is not a layer of the controller");
+            return index;
+        }
+
+        /// <summary>DefaultNamespace.LayerWeightStateController：照原生在狀態中設定目標層的權重。</summary>
+        private static void AddLayerWeight(AnimatorState state, LayerWeight w, int targetLayer)
         {
             var behaviour = state.AddStateMachineBehaviour<DefaultNamespace.LayerWeightStateController>();
+            behaviour.TargetLayerIndex = targetLayer;
             behaviour.StartValue = w.start;
             behaviour.EndValue = w.end;
             behaviour.LayerWeight = new AnimationCurve((w.keys ?? new CurveKey[0]).Select(k => new Keyframe(k.time, k.value, k.inSlope, k.outSlope, k.inWeight, k.outWeight)
@@ -285,7 +298,7 @@ namespace Masterkey.Build
 
 #pragma warning disable 0649
         [Serializable] private class SpecRoot { public SpecBase @base; }
-        [Serializable] private class SpecBase { public string name; public Param[] parameters; public Layer[] layers; }
+        [Serializable] private class SpecBase { public string name; public Param[] parameters; public Layer[] layers; public string layerWeightTarget; }
         [Serializable] private class Param { public string name; public int type; public float defaultFloat; public int defaultInt; public bool defaultBool; }
         [Serializable] private class Layer { public string name; public float defaultWeight; public int blendingMode; public int syncedLayerIndex; public bool ikPass; public string defaultState; public State[] states; public Transition[] anyStateTransitions; public MaskEntry[] mask; }
         [Serializable] private class MaskEntry { public string path; public float weight; }

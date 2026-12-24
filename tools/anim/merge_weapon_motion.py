@@ -92,7 +92,7 @@ def merge_pull(clips: dict, pulls: dict[str, list]) -> list[str]:
 
 def add_rest(clips: dict, rest: dict[str, float]) -> list[str]:
     """weaponRest：只把 Weapon_anim_override 固定在原點的自製 clip（瞄具距離層，replaceTrees）。
-    M203 的距離 clip 在這一層只控制這個節點，每個距離都是原點（刻度是第 3 層的 levering_bone，Masterkey 沒有）。"""
+    M203 的距離 clip 在這一層只控制這個節點，每個距離都是原點（刻度在 Sight 層的 levering_bone，Masterkey 沒有）。"""
     have = {c["name"] for c in clips["clips"]}
     done = []
     for name, length in rest.items():

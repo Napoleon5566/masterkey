@@ -431,3 +431,61 @@ def test_transition_tweak_changes_only_unconditional_transitions():
     cs.add_masterkey(base, d)
     t = next(t for t in idle["transitions"] if t["to"] == "RANGE")
     assert t["duration"] == 0.12 and t["hasFixedDuration"]  # 秒，不是來源狀態長度的比例
+
+
+def _game_layer(binding: int, weight: float, ik: bool, mask: list) -> dict:
+    return {"data": {"m_Binding": binding, "m_DefaultWeight": weight, "m_IKPass": ik, "m_SkeletonMask": {"data": {"m_Data": mask}}}}
+
+
+def test_layers_from_the_compiled_game_controller():
+    tree = {"m_Controller": {"m_LayerArray": [_game_layer(1, 1.0, False, [{"m_PathHash": 0, "m_Weight": 1.0}]),
+                                              _game_layer(2, 0.5, True, [])]}}
+    assert cs.layers_from_game(tree, {1: "Hands", 2: "Sight"}) == [
+        {"name": "Hands", "defaultWeight": 1.0, "ikPass": False, "mask": [{"path": "", "weight": 1.0}]},
+        {"name": "Sight", "defaultWeight": 0.5, "ikPass": True, "mask": []}]
+    with pytest.raises(ValueError, match="could not be named"):
+        cs.layers_from_game(tree, {1: "Hands"})
+
+
+def _layered() -> dict:
+    base = spec()
+    hands = base["layers"][0]
+    base["layers"] = [{"name": "Base Layer", "defaultWeight": 0.0, "ikPass": False, "states": [], "mask": []}, hands,
+                      {"name": "Leveling", "defaultWeight": 1.0, "ikPass": True, "states": [], "mask": []}]
+    base["layerWeightTarget"] = "Leveling"
+    return base
+
+
+def test_extracted_layer_weight_target_is_the_legacy_layer_2():
+    assert cs.controller(CONTROLLER, STATIC, clips())["layerWeightTarget"] == ""  # 只有一層
+    text = CONTROLLER.replace("  m_AnimatorLayers:\n", "  m_AnimatorLayers:\n" + "".join(
+        f"  - serializedVersion: 5\n    m_Name: L{i}\n    m_StateMachine: {{fileID: 1107000000000000001}}\n" for i in range(2)))
+    assert cs.controller(text, STATIC, clips())["layerWeightTarget"] == "Hands"
+
+
+def test_game_layout_drops_empty_layers_and_follows_the_game_order():
+    base = _layered()
+    game = [{"name": "Hands", "defaultWeight": 1.0, "ikPass": False, "mask": [{"path": "", "weight": 1.0}]},
+            {"name": "Leveling", "defaultWeight": 1.0, "ikPass": False, "mask": []}]
+    cs.apply_game_layout(base, game, 1)
+    assert [(l["name"], l["ikPass"]) for l in base["layers"]] == [("Hands", False), ("Leveling", False)]
+    assert base["layers"][0]["states"][0]["name"] == "IDLE" and base["layers"][0]["mask"] == [{"path": "", "weight": 1.0}]
+    assert base["layerWeightTarget"] == "Leveling"
+
+
+def test_game_layout_keeps_the_extracted_target_without_a_game_value():
+    base = _layered()
+    cs.apply_game_layout(base, [{"name": n, "defaultWeight": 1.0, "ikPass": False, "mask": []} for n in ("Hands", "Leveling")], None)
+    assert base["layerWeightTarget"] == "Leveling"
+    base = _layered()
+    with pytest.raises(ValueError, match="layer weight target Leveling"):
+        cs.apply_game_layout(base, [{"name": "Hands", "defaultWeight": 1.0, "ikPass": False, "mask": []}], None)
+
+
+def test_game_layout_rejects_mismatched_layers():
+    with pytest.raises(ValueError, match="not in the extracted controller"):
+        cs.apply_game_layout(_layered(), [{"name": "Other", "defaultWeight": 1.0, "ikPass": False, "mask": []}], None)
+    with pytest.raises(ValueError, match="have states"):
+        cs.apply_game_layout(_layered(), [{"name": "Leveling", "defaultWeight": 1.0, "ikPass": False, "mask": []}], 0)
+    with pytest.raises(ValueError, match="outside"):
+        cs.apply_game_layout(_layered(), [{"name": "Hands", "defaultWeight": 1.0, "ikPass": False, "mask": []}], 3)

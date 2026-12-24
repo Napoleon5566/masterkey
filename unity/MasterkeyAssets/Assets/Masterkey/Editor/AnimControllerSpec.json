@@ -534,22 +534,11 @@
     ],
     "layers": [
       {
-        "name": "Base Layer",
-        "defaultWeight": 0.0,
-        "blendingMode": 0,
-        "syncedLayerIndex": -1,
-        "ikPass": false,
-        "defaultState": "",
-        "states": [],
-        "anyStateTransitions": [],
-        "mask": []
-      },
-      {
         "name": "Hands",
         "defaultWeight": 1.0,
         "blendingMode": 0,
         "syncedLayerIndex": -1,
-        "ikPass": true,
+        "ikPass": false,
         "defaultState": "ILDE GRIP",
         "states": [
           {
@@ -6186,7 +6175,7 @@
         "defaultWeight": 1.0,
         "blendingMode": 0,
         "syncedLayerIndex": -1,
-        "ikPass": true,
+        "ikPass": false,
         "defaultState": "SIGHTING RANGE",
         "states": [
           {
@@ -6846,7 +6835,8 @@
           }
         ]
       }
-    ]
+    ],
+    "layerWeightTarget": "Leveling"
   },
   "masterkey": {
     "layer": "Hands",
