@@ -19,10 +19,10 @@ An underbarrel pump-action shotgun for SPT, modelled after the KAC Masterkey. It
 
 | Version | SPT | State |
 |---|---|---|
+| 2.0.0 (`main`) | 5.0.0 | Final testing before release. The client plugin is rewritten for the IL2CPP game client and BepInEx 6. |
 | 1.0.0 (tag `v1.0.0`) | 4.1.3 | Released |
-| `main` | 5.0 | **Port in progress.** SPT 5.0 runs the game client on IL2CPP with BepInEx 6, so the client plugin is being rewritten; `main` does not build against SPT 5.0 yet. |
 
-> **Before upgrading SPT, run the uninstall mode first.** Masterkey items left in a profile prevent the profile from loading once the mod no longer loads. See the player guide in [`release/README.txt`](release/README.txt).
+> **Removing the mod or upgrading SPT:** run the uninstall mode first to remove only Masterkey and keep the rifle. Without it, SPT 5.0 keeps the profile playable but puts away every item group that contains Masterkey (for example the whole rifle it is mounted on) until Masterkey is installed again. See the player guide in [`release/README.txt`](release/README.txt).
 
 ## Installation (players)
 

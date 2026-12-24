@@ -21,10 +21,10 @@ SPT 用的下掛泵動霰彈槍，外型參考 KAC Masterkey。掛在原版 AR �
 
 | 版本 | SPT | 狀態 |
 |---|---|---|
+| 2.0.0（`main`） | 5.0.0 | 發佈前的最終測試中。client 外掛已改寫為 IL2CPP 遊戲與 BepInEx 6 版本。 |
 | 1.0.0（tag `v1.0.0`） | 4.1.3 | 已發佈 |
-| `main` | 5.0 | **移植中**。SPT 5.0 的遊戲改成 IL2CPP＋BepInEx 6，client 外掛正在改寫；`main` 目前還不能對 SPT 5.0 建置。 |
 
-> **升級 SPT 前，一定要先執行移除模式。** 模組不再載入後，存檔中若還留有 Masterkey 物品，存檔就無法載入。詳見玩家說明 [`release/README.txt`](release/README.txt)。
+> **移除模組或升級 SPT：** 先執行移除模式，只會拿掉 Masterkey，主槍留著。沒有執行時，SPT 5.0 的存檔仍可使用，但含 Masterkey 的整組物品（例如掛著它的整把主槍）會被暫時收起，直到再裝回 Masterkey。詳見玩家說明 [`release/README.txt`](release/README.txt)。
 
 ## 安裝（玩家）
 

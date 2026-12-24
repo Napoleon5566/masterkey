@@ -1,6 +1,6 @@
 Masterkey 下掛霰彈槍 {version}
 
-僅支援 SPT 4.1.3（client 40743）。升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留；升級到 4.2 以後，SPT 會因版本範圍拒絕載入所有 server 模組（不只 Masterkey），存檔中的 Masterkey 物品也會導致存檔無法載入。因此升級 SPT 前，一律先在 4.1.3 執行移除模式。
+僅支援 SPT 5.0.0（client 48982）。升級到其他 5.0.x 時，Masterkey 會警告並停用功能，但物品定義保留；升級到 5.1 以後，SPT 會因版本範圍不載入任何 server 模組（不只 Masterkey），含 Masterkey 的整組物品（例如掛著它的主槍）會被 SPT 暫時收起，裝上支援新版本的 Masterkey 後放回。想在升級前拿掉 Masterkey，先在 5.0.0 執行移除模式。
 
 （English summary at the end.）
 
@@ -23,7 +23,7 @@ KAC Masterkey 風格的 M4 下掛泵動霰彈槍，掛在原版 AR 槍管的下�
      BepInEx\plugins\Masterkey\
 3. 啟動 server。第一次啟動會建立設定檔
      SPT_Runtime\user\mods\Masterkey\config\config.jsonc
-   server log 應出現 `SPT 4.1.3 OK`。
+   server log 應出現 `SPT 5.0.0 OK`。
 
 server 與 client 兩部分都要安裝：
 - 只裝 server：遊戲照常運作，但 Masterkey 只會照原版 M203 的方式運作：只能使用膛內的 1 發、
@@ -44,32 +44,21 @@ client 端在 BepInEx\config\com.masterkey.underbarrel.cfg，也可以在遊戲�
 - Hud / Enabled（預設關閉）、Anchor、Scale：Style 為 Masterkey 時，右下角常駐顯示膛與彈倉的開關、位置與大小。
 
 ================================================================
-移除與救援
+移除
 ================================================================
-直接刪除模組前，必須先執行移除模式。存檔中若還有 Masterkey 物品，模組不在時 SPT 會把整個存檔標為無效（launcher 顯示 INVALID）。
-
-正常移除：
+正常移除（建議）：先執行移除模式，會備份存檔，只拿掉 Masterkey 和裡面的子彈，主槍留著。
 1. 關閉 server，把 SPT_Runtime\user\mods\Masterkey\config\config.jsonc 的
    "uninstall": { "enabled": false } 改成 true。
 2. 啟動 server 一次，等 log 出現 [Masterkey] UNINSTALL complete。
    修改前的存檔備份在 SPT_Runtime\user\mods\Masterkey\backups\，移除清單在 UNINSTALL_REPORT.txt。
 3. 關閉 server，刪除 SPT_Runtime\user\mods\Masterkey\ 與 BepInEx\plugins\Masterkey\。
 
-已經直接刪除、存檔變成 INVALID 時，依序嘗試，前一種不可行才用下一種：
-1. 還原 SPT 備份：從 SPT_Runtime\user\profiles\backups\ 取回刪除模組前的那一份。
-2. 在 SPT 4.1.3 重新安裝 Masterkey，執行上面的移除模式後再刪除。
-3. 最後手段 removeModItemsFromProfile：只在前兩種都不可行時使用，例如已升級到 4.2 以後，Masterkey 無法再載入。
-   1. 關閉 server，先手動複製整個 SPT_Runtime\user\profiles\ 作為備份。
-   2. 使用前先了解五項副作用：
-      (a) 刪除所有已移除模組的物品，不只 Masterkey。
-      (b) 物品內的子物品（膛內與彈倉的 12ga）一起刪除，不退還。
-      (c) 含該物品的武器 build 被刪除，信件中的該物品被移除。
-      (d) 刪除後無法復原，只能用第 1 小步的備份還原。
-      (e) 只處理 PMC 的物品，不含 scav。
-   3. 把 SPT_Runtime\SPT_Data\configs\core.json 的 fixes.removeModItemsFromProfile 改成 true。
-   4. 啟動 server 一次，確認 log 有 Deleting item id: … from inventory and insurance，且沒有 Failed to load profile；登入確認存檔可用。
-   5. 關閉 server，把設定改回 false。
-   6. 一定要改回。不改回的話，之後任何模組沒有載入時（暫時移除、資料夾改名，或版本範圍不符導致所有 server 模組都不載入），下次啟動會直接刪除所有 PMC 存檔中該模組的物品，不再出現 INVALID 讓你先備份。
+直接刪除（沒有先執行移除模式）：存檔不會損壞。SPT 會把含 Masterkey 的整組物品暫時收起來，
+例如掛著 Masterkey 的整把主槍，連同槍上的其他配件與子彈；登入後會收到一封說明的系統信。
+之後裝回 Masterkey，這些物品會自動放回原處。
+
+直接刪除後，想拿回主槍並永久拿掉 Masterkey：重新安裝 Masterkey，啟動 server 一次讓物品放回，
+再依上面的「正常移除」執行移除模式後刪除。
 
 ================================================================
 已知的無害紀錄
@@ -78,6 +67,9 @@ client 端在 BepInEx\config\com.masterkey.underbarrel.cfg，也可以在遊戲�
     bone patron_in_weapon_001 not found in GameObject masterkey_underbarrel
   （_002、_003 同樣）。遊戲會替彈倉的每一格找模型節點，彈倉內的子彈本來就被管子擋住、不顯示，
   所以模型沒有這些節點；遊戲記下這行後略過，不影響任何功能。
+- BepInEx\LogOutput.log 會出現
+    Cant find Weapon_root on: masterkey_underbarrel
+  原版 M203 等下掛武器也會出現同樣的紀錄，不影響任何功能。
 
 ================================================================
 已知限制
@@ -92,13 +84,15 @@ client 端在 BepInEx\config\com.masterkey.underbarrel.cfg，也可以在遊戲�
 ================================================================
 English summary
 ================================================================
-SPT 4.1.3 (client 40743) only. Before upgrading SPT, always run the uninstall mode on 4.1.3 first:
-upgrading to 4.2 or later makes SPT refuse every server mod, and Masterkey items left in a profile stop it from loading.
+SPT 5.0.0 (client 48982) only. On other 5.0.x versions Masterkey warns and disables its features but keeps its item definitions. From 5.1 on, SPT loads no server mods at all (not only Masterkey) because of the version range, and puts away every item group that contains Masterkey (for example the rifle it is mounted on) until a Masterkey for the new version is installed. To take Masterkey out before upgrading, run the uninstall mode on 5.0.0 first.
 
 Install: extract the zip into the SPT root (the folder with SPT_Runtime and BepInEx). Install both parts.
-Uninstall: set "uninstall": { "enabled": true } in SPT_Runtime\user\mods\Masterkey\config\config.jsonc,
+Uninstall (recommended): set "uninstall": { "enabled": true } in SPT_Runtime\user\mods\Masterkey\config\config.jsonc,
 start the server once, wait for "[Masterkey] UNINSTALL complete", then delete SPT_Runtime\user\mods\Masterkey\
-and BepInEx\plugins\Masterkey\. If you already deleted it and the profile shows INVALID, restore a backup from
-SPT_Runtime\user\profiles\backups\ or reinstall Masterkey on 4.1.3 and run the uninstall mode.
-The three "bone patron_in_weapon_00N not found" lines in errors.log are expected and harmless.
+and BepInEx\plugins\Masterkey\. This removes only Masterkey and the shells in it; the rifle stays.
+If you delete the mod without the uninstall mode, SPT keeps the profile playable and puts away every item group that
+contains Masterkey (for example the whole rifle it is mounted on) until Masterkey is installed again. To get the rifle
+back and remove Masterkey for good, reinstall Masterkey, start the server once, then run the uninstall mode.
+The three "bone patron_in_weapon_00N not found" lines in errors.log and "Cant find Weapon_root" in LogOutput.log
+are expected and harmless.
 Single player only (no Fika). Code: MIT License.
