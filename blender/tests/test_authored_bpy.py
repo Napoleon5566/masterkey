@@ -68,3 +68,18 @@ def test_export_failure_uses_the_export_code(tmp_path):
     with pytest.raises(ExportError) as exc:
         export_part(tmp_path / "blocked" / "part.fbx")
     assert exc.value.exit_code == 6
+
+
+def test_export_keeps_machine_paths_out_of_both_files(tmp_path):
+    from pipeline.blend_paths import machine_strings, private_strings_left
+    from pipeline.fbx_paths import absolute_paths_left
+
+    blend = scene(tmp_path)
+    out = tmp_path / "export" / "part.fbx"
+    export_part(out)
+    private = machine_strings() + [str(tmp_path), tmp_path.as_posix()]
+    assert private_strings_left(blend.read_bytes(), private) == []
+    assert absolute_paths_left(out.read_bytes()) == []
+    assert private_strings_left(out.read_bytes(), private) == []
+    bpy.ops.wm.open_mainfile(filepath=str(blend))  # still opens
+    assert bpy.data.objects.get("mk_part") is not None

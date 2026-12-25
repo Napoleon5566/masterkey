@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import fnmatch
-import os
 import re
 from pathlib import Path
 
@@ -10,6 +9,7 @@ import bpy
 
 from .config import BuildConfig
 from .errors import ExportError, InputError, ValidationError
+from .fbx_paths import FbxFormatError, publish
 from .report import BuildReport
 
 _DUP_SUFFIX = re.compile(r"\.\d{3}$")
@@ -198,8 +198,13 @@ def export_fbx(cfg: BuildConfig, report: BuildReport) -> None:
         raise ExportError(f"FBX export failed: {exc}") from exc
     if "FINISHED" not in result or not tmp.is_file() or tmp.stat().st_size == 0:
         raise ExportError(f"FBX export produced no file: {tmp}")
-    os.replace(tmp, out)  # atomic: a failed run never overwrites a good output
-    report.step("export", path=str(out), bytes=out.stat().st_size)
+    try:
+        # atomic: a failed run never overwrites a good output; absolute paths are made relative first
+        rewritten = publish(tmp, out)
+    except (FbxFormatError, OSError) as exc:
+        tmp.unlink(missing_ok=True)
+        raise ExportError(f"FBX path cleanup failed: {exc}") from exc
+    report.step("export", path=str(out), bytes=out.stat().st_size, paths_made_relative=rewritten)
 
 
 def save_blend(path: Path, report: BuildReport) -> None:

@@ -4,6 +4,8 @@ Only objects in the EXPORT collection are written. The .blend must not embed or 
 anything: game textures may not enter the repo through a packed image.
 The hygiene check reads the inspection record, so a .blend edited after its last export
 fails until it is exported again.
+Machine paths are kept out of both files: the .blend's saved file-browser state is cleared
+(blend_paths) and the FBX's absolute paths are made relative (fbx_paths).
 """
 from __future__ import annotations
 
@@ -14,6 +16,8 @@ from pathlib import Path
 import bpy
 
 from .errors import ExportError, ValidationError
+from .blend_paths import BlendFormatError, machine_strings, scrub_blend
+from .fbx_paths import FbxFormatError, publish
 
 EXPORT_COLLECTION = "EXPORT"
 INSPECTION_FILE = "inspection.json"
@@ -56,7 +60,9 @@ def write_fbx(objects: list, out: Path) -> None:
                                           add_leaf_bones=False, bake_anim=False)
         if "FINISHED" not in result:
             raise ExportError(f"FBX export did not finish: {result}", step=STEP)
-        tmp.replace(out)
+        publish(tmp, out)  # the exporter writes the absolute .blend path; keep it out of the repo
+    except FbxFormatError as exc:
+        raise ExportError(f"FBX path cleanup failed: {exc}", step=STEP) from exc
     except (RuntimeError, OSError) as exc:
         raise ExportError(f"FBX export failed: {exc}", step=STEP) from exc
     finally:
@@ -76,4 +82,9 @@ def export_part(out: Path) -> None:
     if not bpy.data.filepath:
         raise ValidationError("save the .blend before exporting", step=STEP)
     write_fbx(check_part(), out)
-    record_inspection(Path(bpy.data.filepath))
+    blend = Path(bpy.data.filepath)
+    try:
+        scrub_blend(blend, machine_strings())
+    except BlendFormatError as exc:
+        raise ValidationError(str(exc), step=STEP) from exc
+    record_inspection(blend)

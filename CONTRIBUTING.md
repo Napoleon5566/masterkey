@@ -118,7 +118,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/unity/build-bundle.ps1
 
 - The Blender build always writes `assets_src/built/build_report.json`; its `status` must be `ok`. Game node names must not be renamed.
 - The bundle build rewrites references to placeholder assets so they point at assets inside the game's own bundles, and checks the hashes of those bundles against `build/baseline.json`. After a game update, follow the error message: run `tools/unity/relink_bundle.py --plan-baseline`, review the differences, then `--apply-plan`.
-- After editing an authored `.blend` file, re-export it with `tools/export_authored.py`; the hygiene check compares it with `art/authored/inspection.json`.
+- After editing an authored `.blend` file, re-export it with `tools/export_authored.py`; the hygiene check compares it with `art/authored/inspection.json`. The export also clears the file browser's last folder that Blender saves in the `.blend` (your Documents folder by default) and makes the absolute paths Blender writes into the FBX relative, so neither file carries your machine's paths.
 
 ### Release package
 
