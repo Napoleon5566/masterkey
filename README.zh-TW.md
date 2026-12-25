@@ -38,7 +38,7 @@ server 與 client 兩部分都要安裝。設定、移除與存檔救援方式�
 
 ## 從原始碼建置
 
-需要：Windows、Windows PowerShell 5.1、Git、.NET SDK 10、[uv](https://docs.astral.sh/uv/)、Blender 5.2，以及一份只給開發用的 SPT 安裝。建置 asset bundle 另外需要和遊戲 client 同版本的 Unity Editor。
+需要：Windows、Windows PowerShell 5.1、Git、.NET SDK 10、[uv](https://docs.astral.sh/uv/)，以及一份只給開發用的 SPT 安裝。建置模型需要 Blender 5.2，建置 asset bundle 另外需要和遊戲 client 同版本的 Unity Editor；只改程式時，可以直接從發佈包取出 bundle（見 [CONTRIBUTING.md](CONTRIBUTING.md#model-and-asset-bundle)）。
 
 ```powershell
 git clone https://github.com/Napoleon5566/masterkey.git

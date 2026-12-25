@@ -76,7 +76,7 @@ try {
 }
 
 $sptRoot        = Get-Setting $settings 'sptRoot' $true
-$blenderExe     = Get-Setting $settings 'blenderExe' $true
+$blenderExe     = Get-Setting $settings 'blenderExe' $false   # 只有建置模型時需要
 $unityExe       = Get-Setting $settings 'unityExe' $false
 $assetRipperDir = Get-Setting $settings 'assetRipperDir' $false
 $sptRootDaily   = Get-Setting $settings 'sptRootDaily' $false
@@ -90,7 +90,7 @@ Assert-Path 'sptRootDaily' $sptRootDaily 'Container'
 # ---------------------------------------------------------------- session-only environment
 $env:MK_REPO_ROOT = $RepoRoot
 $env:MK_SPT_ROOT = $sptRoot
-$env:MK_BLENDER_EXE = $blenderExe
+if (-not [string]::IsNullOrEmpty($blenderExe))     { $env:MK_BLENDER_EXE = $blenderExe }
 if (-not [string]::IsNullOrEmpty($unityExe))       { $env:MK_UNITY_EXE = $unityExe }
 if (-not [string]::IsNullOrEmpty($assetRipperDir)) { $env:MK_ASSETRIPPER_DIR = $assetRipperDir }
 if (-not [string]::IsNullOrEmpty($sptRootDaily))   { $env:MK_SPT_ROOT_DAILY = $sptRootDaily }
@@ -109,7 +109,8 @@ $venvPython = Join-Path $venv 'Scripts\python.exe'
 
 Write-Host "[dev] repo      $RepoRoot"
 Write-Host "[dev] spt       $sptRoot"
-Write-Host "[dev] blender   $blenderExe"
+if ([string]::IsNullOrEmpty($blenderExe)) { Write-Host "[dev] blender   (not set; needed only to build the model)" }
+else { Write-Host "[dev] blender   $blenderExe" }
 
 # ---------------------------------------------------------------- actions
 switch ($Mode) {

@@ -1,5 +1,5 @@
 {
-  "_comment": "Copy to local.settings.json (git-ignored) and fill in. %USERPROFILE% style variables are expanded. Only sptRoot and blenderExe are required.",
+  "_comment": "Copy to local.settings.json (git-ignored) and fill in. %USERPROFILE% style variables are expanded. Only sptRoot is required; blenderExe and unityExe are needed only to build the model and the asset bundle.",
   "sptRoot": "D:\\path\\to\\SPT",
   "blenderExe": "C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe",
   "unityExe": "",

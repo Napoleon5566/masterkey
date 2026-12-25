@@ -36,7 +36,7 @@ Both parts are required. Configuration, uninstalling and profile recovery are de
 
 ## Building from source
 
-Requirements: Windows, Windows PowerShell 5.1, Git, .NET SDK 10, [uv](https://docs.astral.sh/uv/), Blender 5.2, and a separate SPT installation used only for development. Building the asset bundle also needs the Unity Editor version that matches the game client.
+Requirements: Windows, Windows PowerShell 5.1, Git, .NET SDK 10, [uv](https://docs.astral.sh/uv/), and a separate SPT installation used only for development. Building the model needs Blender 5.2, and building the asset bundle also needs the Unity Editor version that matches the game client; if you only change the code, you can take the bundle from a release package instead (see [CONTRIBUTING.md](CONTRIBUTING.md#model-and-asset-bundle)).
 
 ```powershell
 git clone https://github.com/Napoleon5566/masterkey.git

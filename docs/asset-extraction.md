@@ -1,6 +1,6 @@
 # Extracting game assets
 
-The model and bundle builds need some of the game's models (the Remington 870, the M203, the arms) extracted into `assets_src/extracted/`. These files stay on your machine: `assets_src/` is ignored by Git and must never be committed or redistributed. You do not need this step to work on the server or client code.
+The model and bundle builds need some of the game's models (the Remington 870, the M203, the arms) extracted into `assets_src/extracted/`. These files stay on your machine: `assets_src/` is ignored by Git and must never be committed or redistributed. You do not need this step to work on the server or client code: take the bundle from a release package instead (see [CONTRIBUTING.md](../CONTRIBUTING.md#model-and-asset-bundle)).
 
 > **Version note.** The procedure below was verified with SPT 4.1.3, whose game client uses Mono. SPT 5.0 runs the game on IL2CPP with Unity 6000.5. At the time of writing, AssetRipper 2.0.0 officially supports Unity up to 6000.4.x, so the AssetRipper step is unverified on SPT 5.0. The models the pipeline uses have the same structure in both versions, so an extraction made from SPT 4.1.3 still works for the Blender build. `UnityPy` (installed in `.venv`) can read SPT 5.0 bundles and is enough to compare node names.
 

@@ -28,7 +28,7 @@ Thanks for your interest in Masterkey. This guide covers the development environ
    | Key | Required | Meaning |
    |---|---|---|
    | `sptRoot` | yes | Root of your development SPT installation (contains `SPT_Runtime` and `BepInEx`). |
-   | `blenderExe` | yes | Path to `blender.exe`. |
+   | `blenderExe` | for the model build | Path to `blender.exe`. |
    | `unityExe` | for the asset build | Path to `Unity.exe` of the matching editor version. |
    | `assetRipperDir` | for asset extraction | Folder containing AssetRipper. |
    | `sptRootDaily` | no | A second installation with other mods, for compatibility testing. |
@@ -89,7 +89,20 @@ When the installed bundle changes, the install script moves that installation's 
 
 ### Model and asset bundle
 
-The asset pipeline needs extracted game models; see [docs/asset-extraction.md](docs/asset-extraction.md).
+If you only change the server or client code, you do not need to build the model. Take the asset bundle from the release package of the same version as your code (the bundle's prefab path and item setup must match the server code):
+
+```powershell
+# Puts the bundle, bundle-manifest.json and bundles.json from the zip into build/bundles/.
+# SHA256SUMS.txt next to the zip is checked automatically when present.
+& .venv\Scripts\python.exe tools/assets/use_release_bundle.py --zip <path>\Masterkey-2.0.0-SPT5.0.0.zip
+
+# Then build, install and package without Blender or Unity.
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-all.ps1 -SkipAssets
+```
+
+The install script (`tools/install-masterkey.ps1`) reads the same three files, so it works with an extracted bundle too. The tool refuses to replace a bundle already in `build/bundles/` unless you pass `--force`.
+
+To change the model, textures or animations, build the bundle yourself. The asset pipeline needs extracted game models; see [docs/asset-extraction.md](docs/asset-extraction.md).
 
 ```powershell
 # Blender: build the model (output in assets_src/built/)

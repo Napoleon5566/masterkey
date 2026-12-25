@@ -182,9 +182,12 @@ if (Get-Command dotnet -ErrorAction SilentlyContinue) {
 if ($ilV) { $v = $ilV -replace '^ilspycmd:\s*', ''; Ok 'ilspycmd' $v; $tools['ilspycmd'] = $v }
 else { Missing 'ilspycmd' "restore with 'dotnet tool restore' (repo root, in a dev.cmd session)" }
 
+# Blender：只有建置模型時需要；沒設定時只提醒，設定了卻找不到才算缺少。
 $blExe = $env:MK_BLENDER_EXE
-if ([string]::IsNullOrWhiteSpace($blExe) -or -not (Test-Path -LiteralPath $blExe -PathType Leaf)) {
-    Missing 'blender' "set 'blenderExe' in local.settings.json to Blender $MinBlender+ and restart via dev.cmd"
+if ([string]::IsNullOrWhiteSpace($blExe)) {
+    Warn 'blender' "not set (required only to build the model; set 'blenderExe' in local.settings.json to Blender $MinBlender+)"
+} elseif (-not (Test-Path -LiteralPath $blExe -PathType Leaf)) {
+    Missing 'blender' "MK_BLENDER_EXE not found: $blExe"
 } else {
     $blLine = Get-FirstLine $blExe @('--factory-startup', '--version')
     $blV = $null
