@@ -12,17 +12,6 @@ public static class HandshakeResponse
     public const string Route = "/masterkey/v1/config";
     public const int Protocol = 1;
 
-    /// <summary>server 採用的實作方式；client 依此選擇實作分支。</summary>
-    public static readonly IReadOnlyDictionary<string, string> Decisions = new SortedDictionary<string, string>
-    {
-        ["DEC-02"] = "A",
-        ["DEC-03"] = "c1",
-        ["DEC-04"] = "B",
-        ["DEC-05"] = "A",
-        ["DEC-06"] = "B",
-        ["DEC-08"] = "B",
-    };
-
     /// <param name="shotgunDispersion">注入時算出的霰彈散布；沒有注入時為 null。</param>
     public static string Build(bool injected, ServerConfig config, string modVersion, double? shotgunDispersion = null)
     {
@@ -51,7 +40,6 @@ public static class HandshakeResponse
                 shotgunDispersion,
                 zeroDistanceM = config.ZeroDistanceM,
             },
-            decisions = Decisions,
         };
         return JsonSerializer.Serialize(body);
     }

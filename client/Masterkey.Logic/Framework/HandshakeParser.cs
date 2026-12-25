@@ -35,7 +35,6 @@ namespace Masterkey.Logic.Framework
         /// client 以此值覆寫 <c>Launcher.ShotgunDispersionBase</c>。null：舊 server 或沒有注入，不覆寫。
         /// </summary>
         public double? ShotgunDispersion { get; set; }
-        public IReadOnlyDictionary<string, string> Decisions { get; set; } = new Dictionary<string, string>();
     }
 
     public sealed class HandshakeResult
@@ -123,9 +122,6 @@ namespace Masterkey.Logic.Framework
 
         private static HandshakeConfig Read(JsonObject root)
         {
-            var decisions = new Dictionary<string, string>();
-            if (root["decisions"] is JsonObject d)
-                foreach (var p in d) decisions[p.Key] = Value<string>(p.Value) ?? "";
             return new HandshakeConfig
             {
                 Protocol = Required<int>(root, "protocol"),
@@ -143,7 +139,6 @@ namespace Masterkey.Logic.Framework
                 ShotgunDispersionMultiplier = Value<double?>(root["firing"]?["shotgunDispersionMultiplier"]) ?? 1,
                 ZeroDistanceM = Value<double?>(root["firing"]?["zeroDistanceM"]) ?? 25,
                 ShotgunDispersion = Value<double?>(root["firing"]?["shotgunDispersion"]) is double sd && sd > 0 ? sd : (double?)null,
-                Decisions = decisions,
             };
         }
 

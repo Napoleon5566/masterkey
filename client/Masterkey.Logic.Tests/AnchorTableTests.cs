@@ -41,7 +41,7 @@ public class AnchorTableTests
                 .ToList();
             var candidates = signature.Select(m => new AnchorCandidate(type.FullName + "." + m.Name, true)).ToList();
             var pick = AnchorMatcher.Pick(candidates, false);
-            Assert.True(pick.Found, $"{anchor.Group}:{anchor.Name} ({anchor.Research}): {pick.Reason}");
+            Assert.True(pick.Found, $"{anchor.Group}:{anchor.Name}: {pick.Reason}");
         }
     }
 
