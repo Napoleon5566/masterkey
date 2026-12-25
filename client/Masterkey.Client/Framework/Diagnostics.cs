@@ -10,7 +10,7 @@ using Masterkey.Logic.Framework;
 namespace Masterkey.Client.Framework
 {
     /// <summary>
-    /// 寫出 <c>diag-&lt;UTC&gt;.json</c>到 <c>BepInEx/plugins/Masterkey/diag/</c>。
+    /// 寫出 <c>diag-&lt;UTC&gt;.json</c>（手動，跳通知）或覆寫 <c>report.json</c>（自動，不通知）到 <c>BepInEx/plugins/Masterkey/diag/</c>。
     /// 主執行緒只取快照（&lt; 5ms，Debug 記錄耗時），序列化與寫檔在背景執行緒。
     /// </summary>
     public sealed class Diagnostics
@@ -28,7 +28,12 @@ namespace Masterkey.Client.Framework
             _feed = feed;
         }
 
-        public void Write()
+        public void Write() => Write(report: false);
+
+        /// <summary>模組自動維護的報告：覆寫同一個檔案，不通知；失敗只寫 Debug，避免警告再觸發報告。</summary>
+        public void WriteReport() => Write(report: true);
+
+        private void Write(bool report)
         {
             var watch = Stopwatch.StartNew();
             var startup = _runtime.Startup;
@@ -56,13 +61,29 @@ namespace Masterkey.Client.Framework
                 try
                 {
                     Directory.CreateDirectory(_directory);
-                    var path = Path.Combine(_directory, DiagnosticsBuilder.FileName(snapshot.Utc));
-                    File.WriteAllText(path, DiagnosticsBuilder.Build(snapshot), new UTF8Encoding(false));
+                    var name = report ? DiagnosticsBuilder.ReportFileName : DiagnosticsBuilder.FileName(snapshot.Utc);
+                    var path = Path.Combine(_directory, name);
+                    var json = DiagnosticsBuilder.Build(snapshot);
+                    if (report)
+                    {
+                        // 先寫暫存檔再取代，遊戲中途關閉也不會留下半個檔案。
+                        var temp = path + ".tmp";
+                        File.WriteAllText(temp, json, new UTF8Encoding(false));
+                        File.Move(temp, path, overwrite: true);
+                        _runtime.Log.Debug("report saved: " + path);
+                        return;
+                    }
+                    File.WriteAllText(path, json, new UTF8Encoding(false));
                     _runtime.Log.Info("diagnostics saved: " + path);
                     _runtime.Notify.Now(Texts.DiagnosticsSaved(path));
                 }
                 catch (Exception e)
                 {
+                    if (report)
+                    {
+                        _runtime.Log.Debug("report failed: " + e.Message);
+                        return;
+                    }
                     _runtime.Log.Warn("MK-C020", "diagnostics failed: " + e.Message);
                     _runtime.Notify.Now(Texts.DiagnosticsFailed(e.Message));
                 }

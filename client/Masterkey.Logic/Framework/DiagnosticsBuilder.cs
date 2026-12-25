@@ -82,6 +82,9 @@ namespace Masterkey.Logic.Framework
 
         private static JsonArray Strings(IEnumerable<string> values) => new JsonArray(values.Select(v => (JsonNode?)JsonValue.Create(v)).ToArray());
 
+        /// <summary>模組自動維護的報告，每次覆寫同一個檔案。</summary>
+        public const string ReportFileName = "report.json";
+
         /// <summary><c>diag-20261108T051530Z.json</c>：檔名中不能有冒號。</summary>
         public static string FileName(DateTime utc) => "diag-" + utc.ToUniversalTime().ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture) + ".json";
     }

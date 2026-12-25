@@ -43,6 +43,11 @@ namespace Masterkey.Client.Framework
 
         public void Error(string code, string message) => Limited(LogLevel.Error, code, message);
 
+        /// <summary>到目前為止寫出的警告與錯誤行數（自動報告用來判斷要不要更新）。</summary>
+        public long Problems => System.Threading.Interlocked.Read(ref _problems);
+
+        private long _problems;
+
         public IReadOnlyList<string> Recent()
         {
             lock (_lock) return _recent.ToArray();
@@ -51,7 +56,9 @@ namespace Masterkey.Client.Framework
         private void Limited(LogLevel level, string code, string message)
         {
             var line = _limiter.Line(code, message);
-            if (line != null) Write(level, line);
+            if (line == null) return;
+            Write(level, line);
+            System.Threading.Interlocked.Increment(ref _problems);
         }
 
         private void Write(LogLevel level, string message)

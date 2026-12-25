@@ -78,6 +78,7 @@ namespace Masterkey.Client
         private FrameWatch? _frames;
         private IReadOnlyList<string> _incompatible = Array.Empty<string>();
         private bool _perfActive;
+        private readonly ReportSchedule _report = new ReportSchedule();
 
         public PluginHost(ClientSettings settings, ClientLog log)
         {
@@ -109,11 +110,15 @@ namespace Masterkey.Client
             // BepInEx/plugins/Masterkey/diag/
             var pluginDir = Path.GetDirectoryName(typeof(MasterkeyPlugin).Assembly.Location);
             _diagnostics = new Diagnostics(runtime, Path.Combine(string.IsNullOrEmpty(pluginDir) ? BepInEx.Paths.PluginPath : pluginDir, "diag"), () => _incompatible, () => _feed?.State);
-            settings.WriteDiagnosticsNow.SettingChanged += (_, _) => Button(settings.WriteDiagnosticsNow, () => _diagnostics.Write());
-            settings.RetryHandshake.SettingChanged += (_, _) => Button(settings.RetryHandshake, () =>
+            // Diagnostics 隱藏時兩個按鈕不接上（快捷鍵在 OnUpdate 檢查）。
+            if (settings.DiagnosticsManual)
             {
-                if (!startup.RetryHandshake()) log.Info("handshake retry ignored: only allowed after the handshake failed");
-            });
+                settings.WriteDiagnosticsNow.SettingChanged += (_, _) => Button(settings.WriteDiagnosticsNow, () => _diagnostics.Write());
+                settings.RetryHandshake.SettingChanged += (_, _) => Button(settings.RetryHandshake, () =>
+                {
+                    if (!startup.RetryHandshake()) log.Info("handshake retry ignored: only allowed after the handshake failed");
+                });
+            }
 
             // 版本守門是 Run 的第一步，早於任何解析、patch 與握手。
             startup.Run();
@@ -166,11 +171,12 @@ namespace Masterkey.Client
             }
             try
             {
-                if (_settings.DiagnosticsHotkey.IsDown()) _diagnostics?.Write();
+                if (_settings.DiagnosticsManual && _settings.DiagnosticsHotkey.IsDown()) _diagnostics?.Write();
+                if (_report.Due(Time.realtimeSinceStartup, Runtime.Current?.Startup.HandshakeOutcome, _log.Problems)) _diagnostics?.WriteReport();
             }
             catch (Exception e)
             {
-                _log.Error("MK-C020", "diagnostics hotkey failed: " + e);
+                _log.Error("MK-C020", "diagnostics failed: " + e);
             }
         }
 
