@@ -39,7 +39,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ENCODINGS = ("utf-8", "utf-16-le", "utf-16-be")
-SAFE_EMAIL = re.compile(r"@(users\.noreply\.github\.com|(?:[\w-]+\.)*(example\.(com|org|net)|invalid|test|localhost))$", re.I)
+SAFE_EMAIL = re.compile(r"^no-?reply@|@(users\.noreply\.github\.com|(?:[\w-]+\.)*(example\.(com|org|net)|invalid|test|localhost))$", re.I)
 PLACEHOLDER_NAMES = {"public", "default", "default user", "all users", "user", "username", "name", "you", "yourname",
                      "<user>", "<name>", "%username%", "$env:username", "runneradmin", "runner", "vssadministrator"}
 HOME_PATH = re.compile(rb"(?:(?<![A-Za-z])[A-Za-z]:[\\/]+(?:Users|Documents and Settings)|(?<![\w.])/home|(?<![\w.])/Users)"

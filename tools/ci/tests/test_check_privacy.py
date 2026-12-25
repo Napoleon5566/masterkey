@@ -49,6 +49,7 @@ def test_home_path_rule_skips_placeholders():
 def test_email_rule_skips_safe_domains_and_allow_list():
     assert any(h.startswith("email:") for h in hits(j("mail me: a.person", "@mailhost.net").encode()))
     assert not hits(j("1+someone", "@users.noreply.github.com test", "@example.invalid dev", "@example.com").encode())
+    assert not hits(j("noreply", "@vendor.dev and no-reply", "@shop.dev").encode())  # not a person's mailbox
     assert not hits(j("team", "@project.org").encode(), allow=[j("team", "@project.org")])
 
 
