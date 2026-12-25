@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP.Configuration;
 using Masterkey.Logic.Feed;
@@ -11,6 +12,7 @@ namespace Masterkey.Client.Framework
     /// <summary>
     /// ClientConfig（BepInEx ConfigFile <c>com.masterkey.underbarrel.cfg</c>）。client 只放顯示與除錯設定，
     /// 遊戲數值一律來自 server。Debug.* 只在 Debug.Verbose = true 時生效，避免玩家誤用。
+    /// Debug.* 與 Compat.* 是開發與支援用，不顯示在 ConfigurationManager（F12），只能編輯 cfg 檔。
     /// </summary>
     public sealed class ClientSettings
     {
@@ -44,17 +46,21 @@ namespace Masterkey.Client.Framework
             _hudScale = config.Bind("Hud", "Scale", 1.0f, new ConfigDescription("HUD scale.", new AcceptableValueRange<float>(0.5f, 2.0f)));
             _diagnosticsHotkey = config.Bind("Diagnostics", "Hotkey", new KeyboardShortcut(KeyCode.F9, KeyCode.LeftControl, KeyCode.LeftShift),
                 "Write a diagnostics file.");
-            _verbose = config.Bind("Debug", "Verbose", false, "Debug logging; also enables the other Debug settings.");
-            _forceClientBuild = config.Bind("Debug", "ForceClientBuild", 0, "Test only: pretend to be this client build (0 = off).");
-            _simulateMissingTarget = config.Bind("Debug", "SimulateMissingTarget", "", "Test only: <Group>:<Name> of a patch target to treat as missing.");
-            _throwInGroup = config.Bind("Debug", "ThrowInGroup", "", "Test only: throw once in the next call of this group.");
+            _verbose = config.Bind("Debug", "Verbose", false, Hidden("Debug logging; also enables the other Debug settings."));
+            _forceClientBuild = config.Bind("Debug", "ForceClientBuild", 0, Hidden("Test only: pretend to be this client build (0 = off)."));
+            _simulateMissingTarget = config.Bind("Debug", "SimulateMissingTarget", "", Hidden("Test only: <Group>:<Name> of a patch target to treat as missing."));
+            _throwInGroup = config.Bind("Debug", "ThrowInGroup", "", Hidden("Test only: throw once in the next call of this group."));
             _warnGuids = config.Bind("Compat", "WarnGuids", Masterkey.Logic.Framework.CompatLogic.DefaultWarnGuids,
-                "Comma-separated plugin GUIDs that get a 'not supported' notice.");
+                Hidden("Comma-separated plugin GUIDs that get a 'not supported' notice."));
             _warnDlls = config.Bind("Compat", "WarnDlls", Masterkey.Logic.Framework.CompatLogic.DefaultWarnDlls,
-                "Comma-separated plugin DLL file names that get the same notice; a GUID or a DLL name match is enough.");
+                Hidden("Comma-separated plugin DLL file names that get the same notice; a GUID or a DLL name match is enough."));
             WriteDiagnosticsNow = config.Bind("Diagnostics", "Write now", false, "Tick to write a diagnostics file now.");
             RetryHandshake = config.Bind("Diagnostics", "Retry handshake", false, "Tick to retry the server handshake after it failed.");
         }
+
+        /// <summary>ConfigurationManager 看到 BrowsableAttribute(false) 就不列出該項；cfg 檔照常寫出與讀取。</summary>
+        private static ConfigDescription Hidden(string description) =>
+            new ConfigDescription(description, null, new BrowsableAttribute(false));
 
         public AimMode AimMode => _aimMode.Value;
         public HudStyle HudStyle => _hudStyle.Value;
