@@ -72,6 +72,7 @@ Run these inside `dev.cmd shell` (or prefix with `dev.cmd run`).
 | Environment check (fixtures only) | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/Test-CheckEnv.ps1` |
 | Install script (fixtures only) | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/Test-InstallMasterkey.ps1` |
 | Repository hygiene | `& .venv\Scripts\python.exe tools/ci/check_repo_hygiene.py` |
+| Personal information | `& .venv\Scripts\python.exe tools/ci/check_privacy.py` |
 
 Some tests read files from `sptRoot` (read only) and are skipped when it is not configured.
 
@@ -139,5 +140,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-all.ps1 -SkipAss
 ## Commits and pull requests
 
 - One logical change per commit, with a short imperative subject line in English (for example `Port the server mod to SPT 5.0`).
-- Run the relevant tests and `tools/ci/check_repo_hygiene.py` before pushing.
+- Run the relevant tests, `tools/ci/check_repo_hygiene.py` and `tools/ci/check_privacy.py` before pushing.
+- Keep personal information out of the repository and its history. `tools/ci/check_privacy.py` scans every branch, tag and past version, including binary files (`.blend`, `.fbx`, DLLs, asset bundles) and commit metadata, for your user folder, user name, computer name, local paths and private email addresses; list anything else you want it to look for (for example your real name) under `privateTerms` in `local.settings.json`. Use your GitHub `noreply` address as the commit email (`git config user.email <id>+<user>@users.noreply.github.com`).
 - Describe how you verified in-game behaviour in the pull request: which SPT version, which steps, what you saw.

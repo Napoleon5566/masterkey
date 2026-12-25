@@ -10,8 +10,8 @@
     4. dotnet test server
     5. dotnet test client/Masterkey.Logic.Tests
     6. dotnet build -c Release（server、client）
-    7. 工具測試、check_repo_hygiene
-    8. 打包（tools/package_release.py，含 check_release）
+    7. 工具測試、check_repo_hygiene、check_privacy（git 內容與歷史不得含個人資訊）
+    8. 打包（tools/package_release.py，含 check_release、check_privacy）
   -SkipAssets：略過第 1～3 步，用 build\bundles 現有的 bundle（只改程式或文件時）。
   第 2、3 步啟動 Blender、Unity 前檢查程序：有路徑不在 MK_SPT_ROOT、MK_SPT_ROOT_DAILY 的遊戲或 BattlEye 程序就停止。
   log：build\logs\build-all\<步驟>.log。
@@ -99,6 +99,8 @@ Step 7 'checks' {
     & $Python -m pytest -q tools/ci/tests tools/anim
     if ($LASTEXITCODE -ne 0) { return }
     & $Python tools/ci/check_repo_hygiene.py
+    if ($LASTEXITCODE -ne 0) { return }
+    & $Python tools/ci/check_privacy.py
 }
 Step 8 'package' { & $Python tools/package_release.py }
 Get-Content -LiteralPath (Join-Path $Logs '8-package.log') | Where-Object { $_ -match '^\[package\]' } | ForEach-Object { Write-Host $_ }

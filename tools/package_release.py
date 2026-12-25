@@ -7,7 +7,7 @@
 - 文件：README.txt（繁中）與 CHANGELOG.md（英文）第一段是支援版本聲明，緊接升級警告全文；
   README 的移除段落依序是正常移除、直接刪除、重新安裝，不出現已過時的救援方式與「未驗證」；
   CHANGELOG 有這個版本；README、CHANGELOG 不出現遊戲品牌名稱。
-打包後：tools/ci/check_release.py（不得含開發用 trace 外掛）。
+打包後：tools/ci/check_release.py（不得含開發用 trace 外掛）、tools/ci/check_privacy.py（不得含開發電腦的路徑、帳號或 email）。
 發佈包不含設定檔：server 第一次啟動時寫入預設值（MK-S013），解壓覆蓋更新時不會蓋掉玩家的設定。
 結束碼：0 OK / 1 檢查不符 / 2 參數錯誤或檔案缺失。
 """
@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools" / "ci"))
 
+import check_privacy  # noqa: E402
 import check_release  # noqa: E402
 
 SPT_VERSION = "5.0.0"
@@ -148,6 +149,9 @@ def package(root: Path, server_dir: Path, client_dir: Path, bundle_dir: Path, ou
     zip_path = out_dir / f"Masterkey-{version}-SPT{SPT_VERSION}.zip"
     write_zip(files, zip_path)
     leaks = check_release.check(zip_path)
+    privacy = check_privacy.check(root, [zip_path])
+    leaks += [f"personal information: {h}" for h in privacy.hits]
+    leaks += [f"cannot inspect: {u}" for u in privacy.unreadable]
     if leaks:
         zip_path.unlink()
         raise PackageError("\n".join(leaks))
