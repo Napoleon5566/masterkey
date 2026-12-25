@@ -1,11 +1,11 @@
 {
   "bracket_adapter.blend": {
     "embedded": [],
-    "sha256": "36318644f96399925d38f6ff7b0d12aa312c70563febd1c93436b86c72838917"
+    "sha256": "bc955ffe2900aab4c86ce2e3bd4d70032851cb98ee139c136e342e98a4de77e4"
   },
   "forend.blend": {
     "embedded": [],
-    "sha256": "2e1c4f0fd26886f1796afa5efc8164164b2dc6684f19af32afa791fcd9fbe7fb"
+    "sha256": "c4e36cd867535dbe26e04eeb1f068e5b84ab09aa796a469e10c19c4d31cdbaf5"
   },
   "masterkey_actions.blend": {
     "embedded": [],
@@ -13,10 +13,10 @@
   },
   "muzzle_ring.blend": {
     "embedded": [],
-    "sha256": "f203b88d9622fdd960d43ec8dd794805d017f4093d8ca88d0f3900e6fb60d52c"
+    "sha256": "634df2b284bf726eb62feb74c53f8570508003f7a77a421c50b5710192559d9f"
   },
   "rear_cap.blend": {
     "embedded": [],
-    "sha256": "375a177ac54c8d6d000da26d7d7c92f63cc05ff0ca6d3f0fe0246115cbcdd36f"
+    "sha256": "0bd6df08312f021c870e290cc32ff82318d59438b6e525ed8f0257122398b187"
   }
 }
