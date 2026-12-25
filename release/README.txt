@@ -42,6 +42,14 @@ client 端在 BepInEx\config\com.masterkey.underbarrel.cfg，也可以在遊戲�
 - Hud / Style：Native（預設，和遊戲原本一樣：不常駐顯示，檢查彈藥只顯示彈倉，依彈匣技能估算）或
   Masterkey（檢查彈藥顯示膛與彈倉的精確數量）。
 - Hud / Enabled（預設關閉）、Anchor、Scale：Style 為 Masterkey 時，右下角常駐顯示膛與彈倉的開關、位置與大小。
+F12 只顯示上面兩組。除錯、相容性提示、診斷這三組給開發與回報問題用，預設不顯示；
+要顯示時在 cfg 檔的 [Visibility] 把 HideDebug、HideCompat、HideDiagnostics 改成 false，重開遊戲生效。
+
+================================================================
+回報問題
+================================================================
+Masterkey 會自動維護 BepInEx\plugins\Masterkey\diag\report.json（版本、連線狀態、功能狀態與最近的紀錄），
+在連上 server 時與每次出現警告或錯誤時更新。回報問題時請附上這個檔案和 BepInEx\LogOutput.log。
 
 ================================================================
 移除
@@ -93,6 +101,9 @@ and BepInEx\plugins\Masterkey\. This removes only Masterkey and the shells in it
 If you delete the mod without the uninstall mode, SPT keeps the profile playable and puts away every item group that
 contains Masterkey (for example the whole rifle it is mounted on) until Masterkey is installed again. To get the rifle
 back and remove Masterkey for good, reinstall Masterkey, start the server once, then run the uninstall mode.
+Settings (F12) show Aim and Hud only; set HideDebug, HideCompat or HideDiagnostics to false under [Visibility] in
+BepInEx\config\com.masterkey.underbarrel.cfg to show the others. When reporting a problem, attach
+BepInEx\plugins\Masterkey\diag\report.json (kept up to date automatically) and BepInEx\LogOutput.log.
 The three "bone patron_in_weapon_00N not found" lines in errors.log and "Cant find Weapon_root" in LogOutput.log
 are expected and harmless.
 Single player only (no Fika). Code: MIT License.

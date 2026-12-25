@@ -13,6 +13,9 @@ Port to SPT 5.0. This version supports SPT 5.0.0 only; use 1.0.0 for SPT 4.1.3.
 - The server mod targets the SPT 5.0 server.
 - The client plugin is rewritten for BepInEx 6 on the IL2CPP game client.
 - The asset bundle is rebuilt with Unity 6000.5, and the animator controller follows the SPT 5.0 launcher layer layout.
+- Settings (F12) show only Aim and Hud. The debug, compatibility and diagnostics settings are hidden by default and can be shown with the `[Visibility]` switches in the config file; while the diagnostics settings are hidden, the diagnostics hotkey and buttons are off.
+- Masterkey keeps a diagnostics report up to date automatically (`BepInEx/plugins/Masterkey/diag/report.json`), written when the server handshake finishes and after warnings or errors.
+- The server handshake no longer sends an internal implementation table that the client never used.
 - Removal: the uninstall mode is now recommended rather than required. If the mod is deleted without it, SPT 5.0 puts away every item group that contains Masterkey (for example the whole rifle it is mounted on) and keeps the profile playable; reinstalling Masterkey puts the items back. The profile recovery steps for SPT 4.1.3 are removed from the player guide.
 
 ## [1.0.0] - 2026-11-16
