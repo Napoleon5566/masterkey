@@ -6,7 +6,7 @@
     握手協定版本另計。
   -->
   <PropertyGroup>
-    <MasterkeyVersion>2.0.0</MasterkeyVersion>
+    <MasterkeyVersion>2.0.1</MasterkeyVersion>
     <Version>$(MasterkeyVersion)</Version>
   </PropertyGroup>
   <PropertyGroup>

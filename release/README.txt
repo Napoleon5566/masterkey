@@ -37,7 +37,7 @@ server 與 client 兩部分都要安裝：
 ================================================================
 SPT_Runtime\user\mods\Masterkey\config\config.jsonc：重量、人機、後座、初速、散布、商人與價格、
 跳蚤市場、移除模式等。數值超出範圍時會改用預設值並在 server log 警告（MK-S010）。
-client 端在 BepInEx\config\com.masterkey.underbarrel.cfg，也可以在遊戲中按 F12（SPT 內建的設定視窗）修改：
+client 端在 BepInEx\config\com.napoleon5566.masterkey.cfg，也可以在遊戲中按 F12（SPT 內建的設定視窗）修改：
 - Aim / Mode：M203（預設，和原版 M203 一樣的瞄準方式）或 MainSight（用主槍目前的瞄具）。改完後切回主槍、再切到 Masterkey 生效。
 - Hud / Style：Native（預設，和遊戲原本一樣：不常駐顯示，檢查彈藥只顯示彈倉，依彈匣技能估算）或
   Masterkey（檢查彈藥顯示膛與彈倉的精確數量）。
@@ -102,7 +102,7 @@ If you delete the mod without the uninstall mode, SPT keeps the profile playable
 contains Masterkey (for example the whole rifle it is mounted on) until Masterkey is installed again. To get the rifle
 back and remove Masterkey for good, reinstall Masterkey, start the server once, then run the uninstall mode.
 Settings (F12) show Aim and Hud only; set HideDebug, HideCompat or HideDiagnostics to false under [Visibility] in
-BepInEx\config\com.masterkey.underbarrel.cfg to show the others. When reporting a problem, attach
+BepInEx\config\com.napoleon5566.masterkey.cfg to show the others. When reporting a problem, attach
 BepInEx\plugins\Masterkey\diag\report.json (kept up to date automatically) and BepInEx\LogOutput.log.
 The three "bone patron_in_weapon_00N not found" lines in errors.log and "Cant find Weapon_root" in LogOutput.log
 are expected and harmless.

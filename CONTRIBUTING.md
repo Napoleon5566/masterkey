@@ -95,7 +95,7 @@ If you only change the server or client code, you do not need to build the model
 ```powershell
 # Puts the bundle, bundle-manifest.json and bundles.json from the zip into build/bundles/.
 # SHA256SUMS.txt next to the zip is checked automatically when present.
-& .venv\Scripts\python.exe tools/assets/use_release_bundle.py --zip <path>\Masterkey-2.0.0-SPT5.0.0.zip
+& .venv\Scripts\python.exe tools/assets/use_release_bundle.py --zip <path>\Masterkey-2.0.1-SPT5.0.0.zip
 
 # Then build, install and package without Blender or Unity.
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-all.ps1 -SkipAssets

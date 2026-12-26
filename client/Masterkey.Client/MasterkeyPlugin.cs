@@ -14,7 +14,7 @@ using UnityEngine;
 namespace Masterkey.Client
 {
     /// <summary>
-    /// client plugin 的進入點。GUID 也是 Harmony 的 patch owner，設定檔為 <c>com.masterkey.underbarrel.cfg</c>。
+    /// client plugin 的進入點。GUID 與 server 模組相同，也是 Harmony 的 patch owner，設定檔為 <c>com.napoleon5566.masterkey.cfg</c>。
     /// 先載入 SPT core，版本守門才讀得到它的版本。
     /// IL2CPP 的 BepInEx plugin 不是 MonoBehaviour：每幀的工作放在 <see cref="MasterkeyBehaviour"/>，
     /// 在 <see cref="Load"/> 註冊成 IL2CPP 型別後掛到 BepInEx 的常駐物件上。
@@ -23,11 +23,11 @@ namespace Masterkey.Client
     [BepInDependency(SptCoreGuid)]
     public class MasterkeyPlugin : BasePlugin
     {
-        public const string Guid = "com.masterkey.underbarrel";
+        public const string Guid = "com.napoleon5566.masterkey"; // = server Metadata.Guid（package_release.py 檢查）
         public const string SptCoreGuid = "com.sptushonka.core";
 
         /// <summary>主版本號必須與 server 模組相同。</summary>
-        public const string Version = "2.0.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
+        public const string Version = "2.0.1"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
 
         public override void Load()
         {

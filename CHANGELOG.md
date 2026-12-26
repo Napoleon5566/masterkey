@@ -4,6 +4,11 @@ SPT 5.0.0 (client 48982) only. On other 5.0.x versions Masterkey warns and disab
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [2.0.1] - 2026-12-26
+
+### Changed
+- The server mod and the client plugin now use the same GUID, `com.napoleon5566.masterkey`. The client settings file is renamed to `BepInEx/config/com.napoleon5566.masterkey.cfg`; settings changed in 2.0.0 (Aim, Hud and the `[Visibility]` switches) return to their defaults and can be set again in F12 or copied from the old `com.masterkey.underbarrel.cfg`, which can then be deleted. Profiles and items are not affected.
+
 ## [2.0.0] - 2026-12-25
 
 Port to SPT 5.0. This version supports SPT 5.0.0 only; use 1.0.0 for SPT 4.1.3.

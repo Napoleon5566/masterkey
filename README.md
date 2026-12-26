@@ -19,6 +19,7 @@ An underbarrel pump-action shotgun for SPT, modelled after the KAC Masterkey. It
 
 | Version | SPT | State |
 |---|---|---|
+| 2.0.1 (tag `v2.0.1`) | 5.0.0 | Released. The server mod and the client plugin share one GUID; the client settings file is renamed. |
 | 2.0.0 (tag `v2.0.0`) | 5.0.0 | Released. The client plugin is rewritten for the IL2CPP game client and BepInEx 6. |
 | 1.0.0 (tag `v1.0.0`) | 4.1.3 | Released |
 

@@ -4,6 +4,7 @@
 
 打包前檢查：
 - 版本：Directory.Build.props 的 MasterkeyVersion 與 server、client 程式常數相同。
+- GUID：server 與 client 宣告同一個 GUID（mod 發佈站會比對兩者與登記的 GUID）。
 - 文件：README.txt（繁中）與 CHANGELOG.md（英文）第一段是支援版本聲明，緊接升級警告全文；
   README 的移除段落依序是正常移除、直接刪除、重新安裝，不出現已過時的救援方式與「未驗證」；
   CHANGELOG 有這個版本；README、CHANGELOG 不出現遊戲品牌名稱。
@@ -48,6 +49,10 @@ VERSION_CONSTANTS = {
     "server/Masterkey.Server/Metadata.cs": r'ModVersion\s*=\s*"([^"]+)"',
     "client/Masterkey.Client/MasterkeyPlugin.cs": r'\bVersion\s*=\s*"([^"]+)"',
 }
+GUID_CONSTANTS = {
+    "server/Masterkey.Server/Metadata.cs": r'\bGuid\s*=\s*"([^"]+)"',
+    "client/Masterkey.Client/MasterkeyPlugin.cs": r'\bGuid\s*=\s*"([^"]+)"',
+}
 
 
 class PackageError(Exception):
@@ -69,6 +74,18 @@ def version_problems(root: Path, version: str) -> list[str]:
         if found != version:
             out.append(f"{rel}: version {found} differs from Directory.Build.props {version}")
     return out
+
+
+def guid_problems(root: Path) -> list[str]:
+    found = {}
+    for rel, pattern in GUID_CONSTANTS.items():
+        m = re.search(pattern, (root / rel).read_text(encoding="utf-8-sig"))
+        found[rel] = m.group(1) if m else None
+    if None in found.values():
+        return [f"{rel}: no GUID constant" for rel, guid in found.items() if guid is None]
+    if len(set(found.values())) != 1:
+        return ["server and client GUIDs differ: " + ", ".join(f"{rel} {guid}" for rel, guid in found.items())]
+    return []
 
 
 def statement_problems(name: str, text: str, support: str = SUPPORT, warning: str = UPGRADE_WARNING) -> list[str]:
@@ -139,7 +156,7 @@ def sha(data: bytes) -> str:
 
 def package(root: Path, server_dir: Path, client_dir: Path, bundle_dir: Path, out_dir: Path) -> Path:
     version = props_version(root)
-    problems = version_problems(root, version)
+    problems = version_problems(root, version) + guid_problems(root)
     readme = (root / "release" / "README.txt").read_text(encoding="utf-8")
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     problems += doc_problems(readme.replace("{version}", version), changelog, version)

@@ -10,7 +10,7 @@ namespace Masterkey.Client.Framework
     public enum HudAnchor { BottomRight, BottomLeft, TopRight }
 
     /// <summary>
-    /// ClientConfig（BepInEx ConfigFile <c>com.masterkey.underbarrel.cfg</c>）。client 只放顯示與除錯設定，
+    /// ClientConfig（BepInEx ConfigFile <c>com.napoleon5566.masterkey.cfg</c>）。client 只放顯示與除錯設定，
     /// 遊戲數值一律來自 server。Debug.* 只在 Debug.Verbose = true 時生效，避免玩家誤用。
     /// Debug、Compat、Diagnostics 三組是開發與支援用，是否顯示在 ConfigurationManager（F12）由 cfg 檔的
     /// [Visibility] 決定（預設都隱藏，重開遊戲生效）；Diagnostics 隱藏時快捷鍵與兩個按鈕也停用。

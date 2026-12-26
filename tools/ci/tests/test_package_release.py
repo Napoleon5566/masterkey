@@ -16,14 +16,14 @@ README = (REPO / "release" / "README.txt").read_text(encoding="utf-8").replace("
 CHANGELOG = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
-def fake_repo(tmp_path: Path, version: str = "2.0.0", plugin: str = "2.0.0") -> Path:
+def fake_repo(tmp_path: Path, version: str = "2.0.0", plugin: str = "2.0.0", client_guid: str = "com.example.mod") -> Path:
     root = tmp_path / "repo"
     (root / "release").mkdir(parents=True)
     (root / "server" / "Masterkey.Server").mkdir(parents=True)
     (root / "client" / "Masterkey.Client").mkdir(parents=True)
     (root / "Directory.Build.props").write_text(f"<Project><PropertyGroup><MasterkeyVersion>{version}</MasterkeyVersion></PropertyGroup></Project>", encoding="utf-8")
-    (root / "server" / "Masterkey.Server" / "Metadata.cs").write_text(f'public const string ModVersion = "{version}";', encoding="utf-8")
-    (root / "client" / "Masterkey.Client" / "MasterkeyPlugin.cs").write_text(f'public const string Version = "{plugin}";', encoding="utf-8")
+    (root / "server" / "Masterkey.Server" / "Metadata.cs").write_text(f'public const string ModVersion = "{version}";\npublic const string Guid = "com.example.mod";', encoding="utf-8")
+    (root / "client" / "Masterkey.Client" / "MasterkeyPlugin.cs").write_text(f'public const string Guid = "{client_guid}";\npublic const string SptCoreGuid = "com.example.core";\npublic const string Version = "{plugin}";', encoding="utf-8")
     shutil.copy(REPO / "release" / "README.txt", root / "release" / "README.txt")
     shutil.copy(REPO / "CHANGELOG.md", root / "CHANGELOG.md")
     shutil.copy(REPO / "LICENSE", root / "LICENSE")
@@ -49,6 +49,18 @@ def fake_builds(tmp_path: Path, client_extra: dict[str, bytes] | None = None) ->
 def test_repo_docs_pass_the_release_checks():
     assert pr.doc_problems(README, CHANGELOG, "2.0.0") == []
     assert pr.version_problems(REPO, pr.props_version(REPO)) == []
+    assert pr.guid_problems(REPO) == []
+
+
+def test_server_and_client_must_share_the_guid(tmp_path):
+    root = fake_repo(tmp_path, client_guid="com.example.other")
+    try:
+        pr.package(root, *fake_builds(tmp_path), tmp_path / "out")
+    except pr.PackageError as e:
+        assert "GUIDs differ" in str(e) and "com.example.other" in str(e)
+    else:
+        raise AssertionError("expected PackageError")
+    assert not (tmp_path / "out").exists() or not any((tmp_path / "out").iterdir())
 
 
 def test_package_layout_and_sums(tmp_path):
