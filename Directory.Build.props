@@ -9,4 +9,8 @@
     <MasterkeyVersion>1.0.0</MasterkeyVersion>
     <Version>$(MasterkeyVersion)</Version>
   </PropertyGroup>
+  <PropertyGroup>
+    <!-- 編譯器會把原始碼與 PDB 的絕對路徑寫進 DLL；改寫成中性路徑，發佈檔不帶建置機器的資料夾結構。 -->
+    <PathMap>$(MSBuildProjectDirectory)=/$(MSBuildProjectName),$(MSBuildThisFileDirectory)=/</PathMap>
+  </PropertyGroup>
 </Project>
