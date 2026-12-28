@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     Masterkey client plugin。裝在 BepInEx/plugins/Masterkey/。
-    SPT 4.1.3 client plugin 為 netstandard2.1；遊戲與 SPT 的組件一律 Private=false，不複製進輸出。
+    SPT 4.1.x client plugin 為 netstandard2.1；遊戲與 SPT 的組件一律 Private=false，不複製進輸出。
   -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>

@@ -42,10 +42,10 @@ if (Test-Path -LiteralPath $WorkDir) {
 
 # ---------------------------------------------------------------- build fixture
 $spt = Join-Path $WorkDir 'SPT'
-$spt416 = "$spt-416"
+$sptOther = @("$spt-412", "$spt-417", "$spt-418")
 $emptyToolDir = Join-Path $WorkDir 'empty-manifest'
 foreach ($d in @(
-    $WorkDir, $spt, $emptyToolDir, "$spt416\SPT_Runtime",
+    $WorkDir, $spt, $emptyToolDir, "$spt-412\SPT_Runtime", "$spt-417\SPT_Runtime", "$spt-418\SPT_Runtime",
     "$spt\EscapeFromTarkov_Data\Managed",
     "$spt\SPT_Runtime\SPT_Data\database\templates",
     "$spt\SPT_Runtime\user\mods",
@@ -68,8 +68,10 @@ function Build([string]$Out, [string]$Type, [string]$FileVer, [string]$InfoVer) 
 Build "$Spt\EscapeFromTarkov.exe"         ConsoleApplication '0.16.9.40743' '0.16.9.5-40743-fixture'
 Build "$Spt\SPT_Runtime\SPT.Server.exe"   ConsoleApplication '4.1.3.0'      '4.1.3-RELEASE+fixture'
 Build "$Spt\UnityPlayer.dll"              Library            '2022.3.43.0'  '2022.3.43f1 (fixture)'
-# 另一份 fixture，SPT server 版本為 4.1.6
-Build "$Spt-416\SPT_Runtime\SPT.Server.exe" ConsoleApplication '4.1.6.0'    '4.1.6-RELEASE+fixture'
+# 另外三份 fixture：支援範圍的上限，與上下限之外的第一個版本
+Build "$Spt-412\SPT_Runtime\SPT.Server.exe" ConsoleApplication '4.1.2.0'    '4.1.2-RELEASE+fixture'
+Build "$Spt-417\SPT_Runtime\SPT.Server.exe" ConsoleApplication '4.1.7.0'    '4.1.7-RELEASE+fixture'
+Build "$Spt-418\SPT_Runtime\SPT.Server.exe" ConsoleApplication '4.1.8.0'    '4.1.8-RELEASE+fixture'
 '@
 $compileScript = Join-Path $WorkDir 'build-fixture.ps1'
 [IO.File]::WriteAllText($compileScript, $compile, (New-Object Text.UTF8Encoding($true)))
@@ -78,12 +80,14 @@ if ($LASTEXITCODE -ne 0) { Write-Host "[test] fixture build failed" -ForegroundC
 Set-Content -LiteralPath "$spt\EscapeFromTarkov_Data\Managed\Assembly-CSharp.dll" -Value 'fixture' -Encoding ascii
 Set-Content -LiteralPath "$spt\SPT_Runtime\SPT_Data\database\templates\items.json" -Value '{}' -Encoding ascii
 Set-Content -LiteralPath "$spt\BepInEx\patchers\spt-prepatch.dll" -Value 'fixture' -Encoding ascii
-# SPT-416：與 SPT 相同，只有 SPT.Server.exe 版本不同（上面已編譯）
-foreach ($item in @(Get-ChildItem -LiteralPath $spt -Force)) {
-    if ($item.Name -ne 'SPT_Runtime') { Copy-Item -LiteralPath $item.FullName -Destination $spt416 -Recurse -Force }
-}
-foreach ($item in @(Get-ChildItem -LiteralPath "$spt\SPT_Runtime" -Force)) {
-    if ($item.Name -ne 'SPT.Server.exe') { Copy-Item -LiteralPath $item.FullName -Destination "$spt416\SPT_Runtime" -Recurse -Force }
+# 其他版本的 fixture：與 SPT 相同，只有 SPT.Server.exe 版本不同（上面已編譯）
+foreach ($other in $sptOther) {
+    foreach ($item in @(Get-ChildItem -LiteralPath $spt -Force)) {
+        if ($item.Name -ne 'SPT_Runtime') { Copy-Item -LiteralPath $item.FullName -Destination $other -Recurse -Force }
+    }
+    foreach ($item in @(Get-ChildItem -LiteralPath "$spt\SPT_Runtime" -Force)) {
+        if ($item.Name -ne 'SPT.Server.exe') { Copy-Item -LiteralPath $item.FullName -Destination "$other\SPT_Runtime" -Recurse -Force }
+    }
 }
 
 # ---------------------------------------------------------------- runner
@@ -261,9 +265,14 @@ Assert-Mode 'missing baseline' $r 2 @('not found; run with -WriteBaseline to cre
 $c = New-BaselinePath 'c'
 Assert-Case 'client build mismatch' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-ClientBuildOverride', '40000', '-BaselinePath', $c) $spt) 11 @('[FAIL] client build: 40000 (expected 40743)') $c $false
 
-# SPT 版本不是 4.1.3 → exit 11
-$f = New-BaselinePath 'f'
-Assert-Case 'SPT version mismatch' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-BaselinePath', $f) $spt416) 11 @('[FAIL] spt version: 4.1.6 (expected 4.1.3)') $f $false
+# SPT 版本不在 4.1.3～4.1.7 → exit 11；上限 4.1.7 通過
+foreach ($v in '4.1.2', '4.1.8') {
+    $short = $v.Replace('.', '')
+    $f = New-BaselinePath "f$short"
+    Assert-Case "SPT $v rejected" (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-BaselinePath', $f) "$spt-$short") 11 @("[FAIL] spt version: $v (expected 4.1.3-4.1.7)") $f $false
+}
+$f = New-BaselinePath 'f417'
+Assert-Case 'SPT 4.1.7 accepted' (Invoke-CheckEnv @('-SkipTools', '-WriteBaseline', '-BaselinePath', $f) "$spt-417") 0 @('[OK] spt version: 4.1.7') $f $true
 
 # 根目錄有指向其他位置的捷徑 → exit 16
 $f = Join-Path $WorkDir 'links.json'

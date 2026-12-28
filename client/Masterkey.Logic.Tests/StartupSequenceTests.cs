@@ -67,27 +67,29 @@ public class StartupSequenceTests
     }
 
     [Fact]
-    public void Spt416TouchesNothing()
+    public void UnsupportedSptTouchesNothing()
     {
-        var r = Start(40743, "4.1.6");
+        var r = Start(40743, "4.1.8");
         Assert.Equal(0, r.Locator.Calls);
         Assert.Empty(r.Applier.Applied);
         Assert.Equal(0, r.Handshake.Calls);
         Assert.All(GroupStateMachine.Order, g => Assert.Equal(GroupState.Disabled, r.Sequence.Groups[g]));
-        Assert.Equal(new[] { ("MK-C005", "Masterkey disabled: unsupported SPT version 4.1.6 (requires 4.1.3)") }, r.Notify.Shown);
+        Assert.Equal(new[] { ("MK-C005", "Masterkey disabled: unsupported SPT version 4.1.8 (requires 4.1.3-4.1.7)") }, r.Notify.Shown);
     }
 
     // 對照組：版本相符時正常套用
-    [Fact]
-    public void Spt413ResolvesShakesHandsAndApplies()
+    [Theory]
+    [InlineData("4.1.3+aab4874c", "4.1.3")]
+    [InlineData("4.1.7", "4.1.7")]
+    public void SupportedSptResolvesShakesHandsAndApplies(string version, string shown)
     {
-        var r = Start(40743, "4.1.3+aab4874c");
+        var r = Start(40743, version);
         Assert.Equal(1, r.Locator.Calls);
         Assert.Equal(1, r.Handshake.Calls);
         Assert.Equal(GroupStateMachine.Order, r.Applier.Applied);
         Assert.Empty(r.Notify.Shown);
         Assert.Equal("I client build 40743 OK", r.Log.Lines[0]);
-        Assert.Equal("I SPT 4.1.3 OK", r.Log.Lines[1]);
+        Assert.Equal($"I SPT {shown} OK", r.Log.Lines[1]);
         Assert.Contains("I patch groups: Core=On Feed=On Firing=On Animation=On Hud=On", r.Log.Lines);
         Assert.Equal("ready", r.Sequence.HandshakeOutcome);
     }
@@ -95,7 +97,7 @@ public class StartupSequenceTests
     [Fact]
     public void BuildAndSptWrongReportsOnlyTheBuild()
     {
-        var r = Start(40000, "4.1.6");
+        var r = Start(40000, "4.1.8");
         Assert.Equal(0, r.Locator.Calls);
         Assert.Equal(0, r.Handshake.Calls);
         Assert.Empty(r.Applier.Applied);
@@ -142,7 +144,7 @@ public class StartupSequenceTests
         Assert.False(ready.Sequence.RetryHandshake());
         Assert.Equal(1, ready.Handshake.Calls);
 
-        var gated = Start(40743, "4.1.6");
+        var gated = Start(40743, "4.1.8");
         Assert.False(gated.Sequence.RetryHandshake());
         Assert.Equal(0, gated.Handshake.Calls);
     }

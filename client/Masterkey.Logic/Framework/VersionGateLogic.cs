@@ -1,3 +1,5 @@
+using System;
+
 namespace Masterkey.Logic.Framework
 {
     public enum GateKind { Ok, BuildMismatch, SptMismatch, SptUnknown }
@@ -36,9 +38,13 @@ namespace Masterkey.Logic.Framework
                 return new GateResult(GateKind.BuildMismatch, "MK-C001", Texts.BuildMismatch(shown), spt ?? "unknown");
             }
             if (spt == null) return new GateResult(GateKind.SptUnknown, "MK-C005", Texts.SptMismatch("unknown"), "unknown");
-            if (spt != Texts.RequiredSptVersion) return new GateResult(GateKind.SptMismatch, "MK-C005", Texts.SptMismatch(spt), spt);
+            if (!IsSupportedSpt(spt)) return new GateResult(GateKind.SptMismatch, "MK-C005", Texts.SptMismatch(spt), spt);
             return new GateResult(GateKind.Ok, null, "ok", spt);
         }
+
+        /// <summary>支援範圍含兩端；逐段以數字比較。</summary>
+        private static bool IsSupportedSpt(string version) =>
+            Version.TryParse(version, out var v) && v >= new Version(Texts.MinSptVersion) && v <= new Version(Texts.MaxSptVersion);
 
         /// <summary>
         /// client build 取 exe 版本資源中二進位欄位的第 4 段（<c>FilePrivatePart</c>）。

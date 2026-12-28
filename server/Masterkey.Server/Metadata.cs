@@ -4,7 +4,7 @@ using Version = SemanticVersioning.Version;
 
 namespace Masterkey.Server;
 
-/// <summary>範圍涵蓋 4.1.x，因為 SPT 的版本檢查是全有全無；非 4.1.3 由 MK-S006 警告。</summary>
+/// <summary>範圍涵蓋 4.1.x，比支援的 4.1.3～4.1.7 寬：SPT 的版本檢查是全有全無，不符時所有 server 模組都不載入。支援範圍外由 MK-S006 警告。</summary>
 public record Metadata : IModMetadata
 {
     public const string SptRange = ">=4.1.0 <4.2.0";

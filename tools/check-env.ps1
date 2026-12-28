@@ -17,7 +17,7 @@
     2  參數誤用：-SkipTools 搭配正式 baseline 路徑；baseline 不存在且未加 -WriteBaseline；baseline 無法解析
        （皆在檢查環境之前結束，不寫入任何檔案）
     10 MK_SPT_ROOT 未設定或不是 SPT 安裝
-    11 client build 不是 40743，或 SPT 版本不是 4.1.3
+    11 client build 不是 40743，或 SPT 版本不在 4.1.3～4.1.7
     12 缺少工具
     13 測試安裝不乾淨
     14 檢查模式：目前環境與 baseline 不符
@@ -57,7 +57,8 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 
 $ExpectedClientBuild = 40743
-$SupportedSptVersion = '4.1.3'   # 只支援 SPT 4.1.3
+$MinSptVersion = '4.1.3'      # 支援範圍含兩端
+$MaxSptVersion = '4.1.7'
 $MinDotnetMajor = 8          # 接受 8 以上並記錄
 $RequiredPython = '3.13'
 $MinBlender = [version]'5.1'
@@ -207,8 +208,8 @@ else { Fail 'client build' "$clientBuild (expected $ExpectedClientBuild)" 11 }
 $sptRaw = [string](Get-Item -LiteralPath $serverExe).VersionInfo.ProductVersion
 $sptVersion = $null
 if ($sptRaw -match '^(\d+\.\d+\.\d+)') { $sptVersion = $Matches[1] }
-if ($sptVersion -and $sptVersion -eq $SupportedSptVersion) { Ok 'spt version' $sptVersion }
-elseif ($sptVersion) { Fail 'spt version' "$sptVersion (expected $SupportedSptVersion)" 11 }
+if ($sptVersion -and [version]$sptVersion -ge [version]$MinSptVersion -and [version]$sptVersion -le [version]$MaxSptVersion) { Ok 'spt version' $sptVersion }
+elseif ($sptVersion) { Fail 'spt version' "$sptVersion (expected $MinSptVersion-$MaxSptVersion)" 11 }
 else { Fail 'spt version' "cannot parse '$sptRaw' from SPT.Server.exe" 10 }
 
 $unityPlayer = Join-Path $sptRoot 'UnityPlayer.dll'

@@ -11,12 +11,17 @@ namespace Masterkey.Core.Tests;
 
 public class SptVersionCheckTests
 {
-    [Fact]
-    public void Supported_version_is_ok()
+    [Theory]
+    [InlineData("4.1.3", "4.1.3")]
+    [InlineData("4.1.3-rc1", "4.1.3")]
+    [InlineData("4.1.6", "4.1.6")]
+    [InlineData("4.1.7", "4.1.7")]
+    [InlineData("4.1.7-RELEASE+2ef1a5a", "4.1.7")]
+    public void Supported_version_is_ok(string v, string shown)
     {
-        var r = SptVersionCheck.Evaluate("4.1.3");
+        var r = SptVersionCheck.Evaluate(v);
         Assert.Equal(VersionStatus.Ok, r.Status);
-        Assert.Equal("[Masterkey] SPT 4.1.3 OK", r.Log);
+        Assert.Equal($"[Masterkey] SPT {shown} OK", r.Log);
     }
 
     [Theory]
@@ -33,11 +38,17 @@ public class SptVersionCheckTests
     public void Garbage_is_unparseable(string v) =>
         Assert.Equal($"MK-S006 SPT version check anomaly: cannot parse '{v}'; continuing", SptVersionCheck.Evaluate(v).Log);
 
-    [Fact]
-    public void Other_versions_warn()
+    [Theory]
+    [InlineData("4.1.0")]
+    [InlineData("4.1.2")]
+    [InlineData("4.1.8")]
+    [InlineData("4.1.10")]
+    [InlineData("4.2.0")]
+    public void Other_versions_warn(string v)
     {
-        Assert.Equal("MK-S006 SPT version check anomaly: running 4.1.6 but only 4.1.3 is supported; continuing", SptVersionCheck.Evaluate("4.1.6").Log);
-        Assert.Equal(VersionStatus.Ok, SptVersionCheck.Evaluate("4.1.3-rc1").Status);
+        var r = SptVersionCheck.Evaluate(v);
+        Assert.Equal(VersionStatus.Mismatch, r.Status);
+        Assert.Equal($"MK-S006 SPT version check anomaly: running {v} but only 4.1.3-4.1.7 is supported; continuing", r.Log);
     }
 }
 
