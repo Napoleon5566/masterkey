@@ -4,3 +4,5 @@
 bpy~=5.2.0
 pytest>=9.0,<10
 UnityPy==1.25.4
+# tools/ci/check_privacy.py 用來展開 zstd 壓縮的 .blend。
+zstandard==0.26.0
