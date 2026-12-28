@@ -14,8 +14,7 @@ public class HandshakeParserTests
           "uninstallMode": false,
           "ids": { "masterkey": "6aed4529f2cde9ba49c8c848" },
           "feed": { "tubeCapacity": 3, "chamberCapacity": 1, "emptyReloadMode": "native870", "pumpSeconds": 0.6, "jamClearSeconds": 2.2, "shellSeconds": 0.55 },
-          "firing": { "velocityPercent": -12, "shotgunDispersionMultiplier": 1.15, "shotgunDispersion": 1.61, "zeroDistanceM": 30 },
-          "decisions": { "DEC-02": "A", "DEC-03": "c1", "DEC-04": "B", "DEC-05": "A", "DEC-06": "B", "DEC-08": "B" }
+          "firing": { "velocityPercent": -12, "shotgunDispersionMultiplier": 1.15, "shotgunDispersion": 1.61, "zeroDistanceM": 30 }
         }
         """;
 
@@ -39,7 +38,6 @@ public class HandshakeParserTests
         Assert.Equal(1.15, c.ShotgunDispersionMultiplier, 3);
         Assert.Equal(30, c.ZeroDistanceM, 3);
         Assert.Equal(1.61, c.ShotgunDispersion!.Value, 3);
-        Assert.Equal("c1", c.Decisions["DEC-03"]);
         Assert.False(c.UninstallMode);
     }
 

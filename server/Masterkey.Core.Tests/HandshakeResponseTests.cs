@@ -31,11 +31,7 @@ public class HandshakeResponseTests
         Assert.Equal(1.15, firing.GetProperty("shotgunDispersionMultiplier").GetDouble(), 3);
         Assert.Equal(1.61, firing.GetProperty("shotgunDispersion").GetDouble(), 3); // client 以此覆寫原生的整數散布
         Assert.Equal(25, firing.GetProperty("zeroDistanceM").GetDouble(), 3);
-        var decisions = root.GetProperty("decisions").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString());
-        Assert.Equal(new Dictionary<string, string?>
-        {
-            ["DEC-02"] = "A", ["DEC-03"] = "c1", ["DEC-04"] = "B", ["DEC-05"] = "A", ["DEC-06"] = "B", ["DEC-08"] = "B",
-        }, decisions);
+        Assert.False(root.TryGetProperty("decisions", out _));
     }
 
     [Fact]

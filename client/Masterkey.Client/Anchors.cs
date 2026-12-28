@@ -9,7 +9,7 @@ using Masterkey.Logic.Framework;
 namespace Masterkey.Client
 {
     /// <summary>
-    /// 把 <see cref="AnchorTable"/> 的定位資料接上 patch 方法。每個目標的 C-xx 依據寫在 AnchorTable，
+    /// 把 <see cref="AnchorTable"/> 的定位資料接上 patch 方法。每個目標的說明寫在 AnchorTable，
     /// 並由 Masterkey.Logic.Tests 的 AnchorTableTests 對遊戲 dll 檢查。
     /// </summary>
     public static class Anchors

@@ -33,7 +33,7 @@ public class FeedStateMachineTests
 
     private static ShellInserted Shell(Round r, bool more = true) => new(r, more);
 
-    // ---- US-009-01 ----
+    // ---- 擊發與泵動 ----
 
     [Fact] // T1、T5
     public void FireThenPumpFeedsTheTopRound()
@@ -142,7 +142,7 @@ public class FeedStateMachineTests
         Assert.Equal(FeedAction.Idle, m.State.Action);
     }
 
-    // ---- US-009-02 ----
+    // ---- 逐發裝填與中斷 ----
 
     [Fact] // T7、T8
     public void ReloadsThreeAndStops()
@@ -226,7 +226,7 @@ public class FeedStateMachineTests
         Assert.Equal(FeedAction.Idle, m.State.Action);
     }
 
-    // ---- US-009-03 ----
+    // ---- 混裝的射出順序 ----
 
     [Fact]
     public void MixedLoadComesOutLastInFirstOut()
@@ -285,7 +285,7 @@ public class FeedStateMachineTests
         Assert.Equal(new Effect[] { new NativeFullHint() }, m.Handle(Reload).Actions);
     }
 
-    // ---- US-009-04 ----
+    // ---- 故障與排除 ----
 
     [Fact] // T12、T15
     public void MisfireIsClearedByAPump()

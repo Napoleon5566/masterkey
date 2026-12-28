@@ -15,7 +15,7 @@ public sealed class GameDllFactAttribute : FactAttribute
 }
 
 /// <summary>
-/// 每個 patch 目標都有 C-xx 依據，並且在目前的遊戲 dll 中剛好定位到一個方法
+/// 每個 patch 目標在目前的遊戲 dll 中剛好定位到一個方法
 /// （與 client 的 TargetLocator 同一套規則：簽章、IL 確認、AnchorMatcher）。
 /// </summary>
 public class AnchorTableTests
@@ -41,7 +41,7 @@ public class AnchorTableTests
                 .ToList();
             var candidates = signature.Select(m => new AnchorCandidate(type.FullName + "." + m.Name, anchor.ConfirmCall == null || Calls(m, anchor.ConfirmCall))).ToList();
             var pick = AnchorMatcher.Pick(candidates, anchor.ConfirmCall != null);
-            Assert.True(pick.Found, $"{anchor.Group}:{anchor.Name} ({anchor.Research}): {pick.Reason}");
+            Assert.True(pick.Found, $"{anchor.Group}:{anchor.Name}: {pick.Reason}");
         }
     }
 
