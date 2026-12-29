@@ -2,10 +2,11 @@
 
 KAC Masterkey 風格的 M4 下掛泵動霰彈槍。模型以遊戲內 Remington 870 零件改造，只吃 12ga，膛 1 發＋彈倉 3 發，單機使用（不支援 Fika）。
 
-- 支援版本：**SPT 4.1.3（client 40743）**。
+- Masterkey 在 SPT 4.1.3～4.1.7 會通過版本確認，但 1.1.0 只在 4.1.7 上測試過，不保證在其他版本能正常運作。版本確認也要求遊戲 client build 是 40743。沒有通過時，client 的功能會停用並顯示通知。SPT 5.0.0 請用 2.x。
+- 這是 SPT 4.1.x 版（1.x）的分支 `spt-4.1`。SPT 5.0 版（2.x）在 [`main`](https://github.com/Napoleon5566/masterkey/tree/main) 分支。
 - 玩家用的安裝、設定、移除說明在 [`release/README.txt`](release/README.txt)，版本紀錄在 [`CHANGELOG.md`](CHANGELOG.md)。
 
-> ⚠️ **升級 SPT 前必須先執行移除模式。** 升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留。
+> 建議在升級 SPT 或刪除模組前，先執行移除模式（見 `release/README.txt`）。
 
 ## 專案結構
 
@@ -37,7 +38,7 @@ KAC Masterkey 風格的 M4 下掛泵動霰彈槍。模型以遊戲內 Remington 
 | Blender | 5.2 | 模型建置（必要） |
 | Unity Editor | **2022.3.43f1**（必須與遊戲 client 相同） | bundle 建置（只改程式時不需要） |
 | AssetRipper | 2.0.0（免費版） | 提取遊戲資產（只改程式時不需要） |
-| SPT 4.1.3 | 開發專用的一份安裝 | 編譯參考、測試 |
+| SPT 4.1.x | 4.1.3～4.1.7，開發專用的一份安裝（目前用 4.1.7） | 編譯參考、測試 |
 
 建議另外準備一份**只給開發用**的 SPT 安裝，不要用平常在玩的那一份。
 
@@ -84,6 +85,7 @@ KAC Masterkey 風格的 M4 下掛泵動霰彈槍。模型以遊戲內 Remington 
 | 環境檢查（fixture） | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/Test-CheckEnv.ps1` |
 | 安裝腳本（fixture） | `powershell -NoProfile -ExecutionPolicy Bypass -File tools/tests/Test-InstallMasterkey.ps1` |
 | 提交前檢查 | `& .venv\Scripts\python.exe tools/ci/check_repo_hygiene.py` |
+| 個人資訊檢查（推送前） | `& .venv\Scripts\python.exe tools/ci/check_privacy.py` |
 
 部分測試會讀取 `sptRoot` 的遊戲與 SPT 檔案（只讀）；沒有設定時這些測試會略過。
 
@@ -123,14 +125,14 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-all.ps1         
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-all.ps1 -SkipAssets # 沿用 build\bundles 現有的 bundle
 ```
 
-依序執行測試、Blender、Unity、.NET 建置、檢查、打包，產生 `build/release/Masterkey-<version>-SPT4.1.3.zip` 與 `SHA256SUMS.txt`。版本號統一在 `Directory.Build.props`。
+依序執行測試、Blender、Unity、.NET 建置、檢查、打包，產生 `build/release/Masterkey-<version>-SPT4.1.x.zip` 與 `SHA256SUMS.txt`。版本號統一在 `Directory.Build.props`。
 
 ## 遊戲或 SPT 更新時
 
 1. `tools/check-env.ps1` 列出和基線的差異。
 2. `dotnet test client/Masterkey.Logic.Tests` 會用 Mono.Cecil 對新的 `Assembly-CSharp.dll` 檢查每個 patch 目標（`AnchorTable`）是否仍然剛好對到一個方法。
 3. 要看遊戲程式碼時，用 repo 內的 ilspycmd（`dotnet tool run ilspycmd`）反編譯到 `research/`（已列入 `.gitignore`，不提交）。
-4. 版本守門：server 的 metadata 範圍在 `server/Masterkey.Server/Metadata.cs`；client 要求的 client build 與 SPT 版本在 `client/Masterkey.Logic/Framework/Texts.cs`（`RequiredClientBuild`、`RequiredSptVersion`）；`tools/check-env.ps1` 也有一份 `$SupportedSptVersion`。
+4. 版本守門：server 的 metadata 範圍在 `server/Masterkey.Server/Metadata.cs`；支援的 SPT 版本範圍有三份，要一起改：`server/Masterkey.Core/Versioning/SptVersionCheck.cs`、`client/Masterkey.Logic/Framework/Texts.cs`（`MinSptVersion`、`MaxSptVersion`；client build 是 `RequiredClientBuild`）、`tools/check-env.ps1`（`$MinSptVersion`、`$MaxSptVersion`）。
 
 ## 規則
 

@@ -11,17 +11,17 @@ using Masterkey.Logic.Framework;
 namespace Masterkey.Client
 {
     /// <summary>
-    /// client plugin 的進入點。GUID 也是 Harmony 的 patch owner，設定檔為 <c>com.masterkey.underbarrel.cfg</c>。
+    /// client plugin 的進入點。GUID 與 server 模組相同，也是 Harmony 的 patch owner，設定檔為 <c>com.napoleon5566.masterkey.cfg</c>。
     /// 先載入 SPT core，版本守門才讀得到它的版本。
     /// </summary>
     [BepInPlugin(Guid, "Masterkey", Version)]
     [BepInDependency("com.SPT.core")]
     public class MasterkeyPlugin : BaseUnityPlugin
     {
-        public const string Guid = "com.masterkey.underbarrel";
+        public const string Guid = "com.napoleon5566.masterkey"; // = server Metadata.Guid（package_release.py 檢查）
 
         /// <summary>主版本號必須與 server 模組相同。</summary>
-        public const string Version = "1.0.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
+        public const string Version = "1.1.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
 
         private ClientLog? _log;
         private Notify? _notify;

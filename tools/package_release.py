@@ -1,12 +1,12 @@
-"""發佈打包（build-all 第 8 步）：組出 build/release/Masterkey-<version>-SPT4.1.3.zip 與 SHA256SUMS.txt。
+"""發佈打包（build-all 第 8 步）：組出 build/release/Masterkey-<version>-SPT4.1.x.zip 與 SHA256SUMS.txt。
 
   & .venv\\Scripts\\python.exe tools/package_release.py [--server-dir ..] [--client-dir ..] [--bundle-dir ..] [--out-dir ..]
 
 打包前檢查：
 - 版本：Directory.Build.props 的 MasterkeyVersion 與 server、client 程式常數相同。
-- 文件：README.txt、CHANGELOG.md 第一段是支援版本聲明，緊接升級警告全文；救援三種依序、第 3 種含
-  手動備份、五項副作用、改回 false 與不改回的風險，沒有「未驗證」；
-  CHANGELOG 有這個版本；README、CHANGELOG 不出現遊戲品牌名稱。
+- GUID：server 與 client 宣告同一個 GUID（mod 發佈站會比對兩者與登記的 GUID）。
+- 文件：README.txt（繁中）與 CHANGELOG.md（英文）第一段是版本確認與測試範圍的聲明；README 的移除段落依序是正常移除、直接刪除，
+  不出現沒有測試過的救援方式、不存在的 SPT 版本與「未驗證」；CHANGELOG 有這個版本；README、CHANGELOG 不出現遊戲品牌名稱。
 打包後：tools/ci/check_release.py（不得含開發用 trace 外掛）、tools/ci/check_privacy.py（不得含開發電腦的路徑、帳號或 email）。
 發佈包不含設定檔：server 第一次啟動時寫入預設值（MK-S013），解壓覆蓋更新時不會蓋掉玩家的設定。
 結束碼：0 OK / 1 檢查不符 / 2 參數錯誤或檔案缺失。
@@ -27,10 +27,11 @@ sys.path.insert(0, str(ROOT / "tools" / "ci"))
 import check_privacy  # noqa: E402
 import check_release  # noqa: E402
 
-SUPPORT = "僅支援 SPT 4.1.3（client 40743）。"
-UPGRADE_WARNING = ("升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留。升級 SPT 前，一律先在 4.1.3 執行移除模式。")
-RESCUE_ORDER = ("還原 SPT 備份", "重新安裝 Masterkey", "removeModItemsFromProfile")
-RESCUE_THIRD = ("手動複製整個", "(a)", "(b)", "(c)", "(d)", "(e)", "改回 false", "一定要改回")
+SUPPORT = "Masterkey 在 SPT 4.1.3～4.1.7 會通過版本確認，但 1.1.0 只在 4.1.7 上測試過，不保證在其他版本能正常運作。"
+SUPPORT_EN = ("Masterkey passes its version check on SPT 4.1.3 to 4.1.7, but 1.1.0 has only been tested on 4.1.7 "
+              "and is not guaranteed to work properly on other versions.")
+REMOVAL_ORDER = ("正常移除（建議）", "直接刪除時")
+OBSOLETE = ("removeModItemsFromProfile", "purgeDisabledModdedContent", "4.2")
 BRAND = re.compile(r"tarkov", re.IGNORECASE)
 SERVER_DIR = "SPT_Runtime/user/mods/Masterkey"
 CLIENT_DIR = "BepInEx/plugins/Masterkey"
@@ -39,6 +40,10 @@ CLIENT_FILES = ("Masterkey.Client.dll", "Masterkey.Logic.dll")
 VERSION_CONSTANTS = {
     "server/Masterkey.Server/Metadata.cs": r'ModVersion\s*=\s*"([^"]+)"',
     "client/Masterkey.Client/MasterkeyPlugin.cs": r'\bVersion\s*=\s*"([^"]+)"',
+}
+GUID_CONSTANTS = {
+    "server/Masterkey.Server/Metadata.cs": r'\bGuid\s*=\s*"([^"]+)"',
+    "client/Masterkey.Client/MasterkeyPlugin.cs": r'\bGuid\s*=\s*"([^"]+)"',
 }
 
 
@@ -63,26 +68,36 @@ def version_problems(root: Path, version: str) -> list[str]:
     return out
 
 
-def statement_problems(name: str, text: str) -> list[str]:
-    """第一段（標題行之後）是支援版本聲明，緊接升級警告全文。"""
+def guid_problems(root: Path) -> list[str]:
+    found = {}
+    for rel, pattern in GUID_CONSTANTS.items():
+        m = re.search(pattern, (root / rel).read_text(encoding="utf-8-sig"))
+        found[rel] = m.group(1) if m else None
+    if None in found.values():
+        return [f"{rel}: no GUID constant" for rel, guid in found.items() if guid is None]
+    if len(set(found.values())) != 1:
+        return ["server and client GUIDs differ: " + ", ".join(f"{rel} {guid}" for rel, guid in found.items())]
+    return []
+
+
+def statement_problems(name: str, text: str, support: str = SUPPORT) -> list[str]:
+    """第一段（標題行之後）以版本確認與測試範圍的聲明開頭。"""
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
     first = paragraphs[1] if len(paragraphs) > 1 else ""  # 第 0 段是標題行
-    if not first.startswith(SUPPORT):
+    if not first.startswith(support):
         return [f"{name}: the first paragraph must start with the supported-version statement"]
-    if not first.replace("**", "")[len(SUPPORT):].strip().startswith(UPGRADE_WARNING):
-        return [f"{name}: the upgrade warning must follow the supported-version statement verbatim"]
     return []
 
 
 def doc_problems(readme: str, changelog: str, version: str) -> list[str]:
-    out = statement_problems("README.txt", readme) + statement_problems("CHANGELOG.md", changelog)
-    positions = [readme.find(k) for k in RESCUE_ORDER]
+    out = statement_problems("README.txt", readme) + statement_problems("CHANGELOG.md", changelog, SUPPORT_EN)
+    positions = [readme.find(k) for k in REMOVAL_ORDER]
     if -1 in positions or positions != sorted(positions):
-        out.append("README.txt: the three rescue steps must appear in order")
-    third = readme[readme.find(RESCUE_ORDER[2]):] if RESCUE_ORDER[2] in readme else ""
-    for key in RESCUE_THIRD:
-        if key not in third:
-            out.append(f"README.txt: rescue step 3 is missing '{key}'")
+        out.append("README.txt: normal removal and direct deletion must appear in order")
+    for key in OBSOLETE:
+        for name, text in (("README.txt", readme), ("CHANGELOG.md", changelog)):
+            if key in text:
+                out.append(f"{name}: '{key}' must not appear")
     if "未驗證" in readme:
         out.append("README.txt: the 'unverified' mark must be gone before release")
     if f"## [{version}]" not in changelog:
@@ -132,14 +147,14 @@ def sha(data: bytes) -> str:
 
 def package(root: Path, server_dir: Path, client_dir: Path, bundle_dir: Path, out_dir: Path) -> Path:
     version = props_version(root)
-    problems = version_problems(root, version)
+    problems = version_problems(root, version) + guid_problems(root)
     readme = (root / "release" / "README.txt").read_text(encoding="utf-8")
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     problems += doc_problems(readme.replace("{version}", version), changelog, version)
     if problems:
         raise PackageError("\n".join(problems))
     files = stage(root, server_dir, client_dir, bundle_dir, version)
-    zip_path = out_dir / f"Masterkey-{version}-SPT4.1.3.zip"
+    zip_path = out_dir / f"Masterkey-{version}-SPT4.1.x.zip"
     write_zip(files, zip_path)
     leaks = check_release.check(zip_path)
     privacy = check_privacy.check(root, [zip_path])

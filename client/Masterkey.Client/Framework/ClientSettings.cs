@@ -8,7 +8,7 @@ namespace Masterkey.Client.Framework
     public enum HudAnchor { BottomRight, BottomLeft, TopRight }
 
     /// <summary>
-    /// ClientConfig（BepInEx ConfigFile <c>com.masterkey.underbarrel.cfg</c>）。client 只放顯示與除錯設定，
+    /// ClientConfig（BepInEx ConfigFile <c>com.napoleon5566.masterkey.cfg</c>）。client 只放顯示與除錯設定，
     /// 遊戲數值一律來自 server。Debug.* 只在 Debug.Verbose = true 時生效，避免玩家誤用。
     /// </summary>
     public sealed class ClientSettings
