@@ -1,6 +1,6 @@
 # Changelog
 
-The version checks of Masterkey 1.1.1 accept SPT 4.1.3 to 4.1.7. 1.1.0 was tested in game on SPT 4.1.7; 1.1.1 has not been tested in game on any SPT version and is not guaranteed to work properly. The version check also requires game client build 40743. When it fails, the client features are disabled and a notice is shown. For SPT 5.0.0, use 2.x.
+The version checks of Masterkey 1.1.1 accept SPT 4.1.3 to 4.1.7. 1.1.1 has only been tested in game on SPT 4.1.7 and is not guaranteed to work properly on other versions. The version check also requires game client build 40743. When it fails, the client features are disabled and a notice is shown. For SPT 5.0.0, use 2.x.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 

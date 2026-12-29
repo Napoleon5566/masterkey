@@ -1,6 +1,6 @@
 Masterkey 下掛霰彈槍 {version}
 
-Masterkey 1.1.1 的版本確認接受 SPT 4.1.3～4.1.7。1.1.0 在 SPT 4.1.7 做過遊戲內測試；1.1.1 還沒有在任何 SPT 版本做過遊戲內測試，不保證能正常運作。
+Masterkey 1.1.1 的版本確認接受 SPT 4.1.3～4.1.7。1.1.1 只在 SPT 4.1.7 做過遊戲內測試，不保證在其他版本能正常運作。
 SPT 4.1.3～4.1.6 請不要用 1.1.0：它是用 SPT 4.1.7 編譯的，SPT server 會拒絕用較新版本編譯的模組。
 版本確認也要求遊戲 client build 是 40743。沒有通過時，client 的功能會停用並顯示通知。SPT 5.0.0 請用 2.x。
 
@@ -84,7 +84,7 @@ client 端在 BepInEx\config\com.napoleon5566.masterkey.cfg，也可以在遊戲
 ================================================================
 English summary
 ================================================================
-The version checks of Masterkey 1.1.1 accept SPT 4.1.3 to 4.1.7. 1.1.0 was tested in game on SPT 4.1.7; 1.1.1 has not been tested in game on any SPT version and is not guaranteed to work properly.
+The version checks of Masterkey 1.1.1 accept SPT 4.1.3 to 4.1.7. 1.1.1 has only been tested in game on SPT 4.1.7 and is not guaranteed to work properly on other versions.
 Do not use 1.1.0 on SPT 4.1.3 to 4.1.6: it was built against SPT 4.1.7, and the SPT server rejects mods built against a newer version.
 The version check also requires game client build 40743. When it fails, the client features are disabled and a notice is shown. For SPT 5.0.0, use 2.x.
 
