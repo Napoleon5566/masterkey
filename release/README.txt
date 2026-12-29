@@ -1,6 +1,6 @@
 Masterkey 下掛霰彈槍 {version}
 
-僅支援 SPT 5.0.0（client 48982）。升級到其他 5.0.x 時，Masterkey 會警告並停用功能，但物品定義保留；升級到 5.1 以後，SPT 會因版本範圍不載入任何 server 模組（不只 Masterkey），含 Masterkey 的整組物品（例如掛著它的主槍）會被 SPT 暫時收起，裝上支援新版本的 Masterkey 後放回。想在升級前拿掉 Masterkey，先在 5.0.0 執行移除模式。
+僅支援 SPT 5.0.0（client 48982）。升級到其他 5.0.x 時，Masterkey 會警告並停用功能，但物品定義保留；Masterkey 不支援 5.1 以後的版本。想在升級前拿掉 Masterkey，先在 5.0.0 執行移除模式。
 
 （English summary at the end.）
 
@@ -92,7 +92,7 @@ Masterkey 會自動維護 BepInEx\plugins\Masterkey\diag\report.json（版本、
 ================================================================
 English summary
 ================================================================
-SPT 5.0.0 (client 48982) only. On other 5.0.x versions Masterkey warns and disables its features but keeps its item definitions. From 5.1 on, SPT loads no server mods at all (not only Masterkey) because of the version range, and puts away every item group that contains Masterkey (for example the rifle it is mounted on) until a Masterkey for the new version is installed. To take Masterkey out before upgrading, run the uninstall mode on 5.0.0 first.
+SPT 5.0.0 (client 48982) only. On other 5.0.x versions Masterkey warns and disables its features but keeps its item definitions. Masterkey does not support 5.1 or later. To take Masterkey out before upgrading, run the uninstall mode on 5.0.0 first.
 
 Install: extract the zip into the SPT root (the folder with SPT_Runtime and BepInEx). Install both parts.
 Uninstall (recommended): set "uninstall": { "enabled": true } in SPT_Runtime\user\mods\Masterkey\config\config.jsonc,

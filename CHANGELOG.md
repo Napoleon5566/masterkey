@@ -1,6 +1,6 @@
 # Changelog
 
-SPT 5.0.0 (client 48982) only. On other 5.0.x versions Masterkey warns and disables its features but keeps its item definitions. From 5.1 on, SPT loads no server mods at all (not only Masterkey) because of the version range, and puts away every item group that contains Masterkey (for example the rifle it is mounted on) until a Masterkey for the new version is installed. To take Masterkey out before upgrading, run the uninstall mode on 5.0.0 first.
+SPT 5.0.0 (client 48982) only. On other 5.0.x versions Masterkey warns and disables its features but keeps its item definitions. Masterkey does not support 5.1 or later. To take Masterkey out before upgrading, run the uninstall mode on 5.0.0 first.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
