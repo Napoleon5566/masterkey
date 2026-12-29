@@ -8,7 +8,7 @@ namespace Masterkey.Server;
 public record Metadata : IModMetadata
 {
     public const string SptRange = ">=4.1.0 <4.2.0";
-    public const string ModVersion = "1.1.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
+    public const string ModVersion = "1.1.1"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
 
     /// <summary>與 client plugin 的 GUID 相同（mod 發佈站會比對兩者；package_release.py 檢查）。</summary>
     public const string Guid = "com.napoleon5566.masterkey";

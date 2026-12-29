@@ -4,6 +4,7 @@
 
 打包前檢查：
 - 版本：Directory.Build.props 的 MasterkeyVersion 與 server、client 程式常數相同。
+- SPT 參考：server DLL 參考的 SPTarkov.* 組件版本不高於支援範圍的下限（SPT 會拒絕參考較新版本的模組）。
 - GUID：server 與 client 宣告同一個 GUID（mod 發佈站會比對兩者與登記的 GUID）。
 - 文件：README.txt（繁中）與 CHANGELOG.md（英文）第一段是版本確認與測試範圍的聲明；README 的移除段落依序是正常移除、直接刪除，
   不出現沒有測試過的救援方式、不存在的 SPT 版本與「未驗證」；CHANGELOG 有這個版本；README、CHANGELOG 不出現遊戲品牌名稱。
@@ -16,7 +17,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -27,9 +30,9 @@ sys.path.insert(0, str(ROOT / "tools" / "ci"))
 import check_privacy  # noqa: E402
 import check_release  # noqa: E402
 
-SUPPORT = "Masterkey 在 SPT 4.1.3～4.1.7 會通過版本確認，但 1.1.0 只在 4.1.7 上測試過，不保證在其他版本能正常運作。"
-SUPPORT_EN = ("Masterkey passes its version check on SPT 4.1.3 to 4.1.7, but 1.1.0 has only been tested on 4.1.7 "
-              "and is not guaranteed to work properly on other versions.")
+SUPPORT = "Masterkey 1.1.1 的版本確認接受 SPT 4.1.3～4.1.7。1.1.0 在 SPT 4.1.7 做過遊戲內測試；1.1.1 還沒有在任何 SPT 版本做過遊戲內測試，不保證能正常運作。"
+SUPPORT_EN = ("The version checks of Masterkey 1.1.1 accept SPT 4.1.3 to 4.1.7. 1.1.0 was tested in game on SPT 4.1.7; "
+              "1.1.1 has not been tested in game on any SPT version and is not guaranteed to work properly.")
 REMOVAL_ORDER = ("正常移除（建議）", "直接刪除時")
 OBSOLETE = ("removeModItemsFromProfile", "purgeDisabledModdedContent", "4.2")
 BRAND = re.compile(r"tarkov", re.IGNORECASE)
@@ -45,6 +48,7 @@ GUID_CONSTANTS = {
     "server/Masterkey.Server/Metadata.cs": r'\bGuid\s*=\s*"([^"]+)"',
     "client/Masterkey.Client/MasterkeyPlugin.cs": r'\bGuid\s*=\s*"([^"]+)"',
 }
+SPT_RANGE_FILE = "server/Masterkey.Core/Versioning/SptVersionCheck.cs"
 
 
 class PackageError(Exception):
@@ -78,6 +82,29 @@ def guid_problems(root: Path) -> list[str]:
     if len(set(found.values())) != 1:
         return ["server and client GUIDs differ: " + ", ".join(f"{rel} {guid}" for rel, guid in found.items())]
     return []
+
+
+def spt_references(dll: Path) -> dict[str, tuple[int, ...]]:
+    """DLL 參考的 SPTarkov.* 組件與版本。用 Windows PowerShell 讀組件 metadata，不執行 DLL 的程式。"""
+    script = ("$ErrorActionPreference='Stop'; [Reflection.Assembly]::ReflectionOnlyLoad([IO.File]::ReadAllBytes($env:MK_DLL)).GetReferencedAssemblies()"
+              " | ForEach-Object { $_.Name + ' ' + $_.Version }")
+    r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+                       env={**os.environ, "MK_DLL": str(dll.resolve())}, capture_output=True, text=True, errors="replace")
+    if r.returncode != 0:
+        raise PackageError(f"cannot read the references of {dll.name}: {r.stderr.strip()}")
+    pairs = (line.split() for line in r.stdout.splitlines() if line.startswith("SPTarkov."))
+    return {name: tuple(int(x) for x in version.split(".")) for name, version in pairs}
+
+
+def reference_problems(root: Path, references: dict[str, tuple[int, ...]]) -> list[str]:
+    m = re.search(r'MinSupported\s*=\s*"([^"]+)"', (root / SPT_RANGE_FILE).read_text(encoding="utf-8-sig"))
+    if not m:
+        return [f"{SPT_RANGE_FILE}: no MinSupported constant"]
+    if "SPTarkov.Server.Core" not in references:
+        return ["Masterkey.Server.dll: no reference to SPTarkov.Server.Core found"]
+    lowest = tuple(int(x) for x in m.group(1).split("."))
+    return [f"Masterkey.Server.dll: built against {name} {'.'.join(map(str, v))}, newer than the lowest supported SPT {m.group(1)}"
+            for name, v in sorted(references.items()) if v[:3] > lowest]
 
 
 def statement_problems(name: str, text: str, support: str = SUPPORT) -> list[str]:
@@ -154,6 +181,9 @@ def package(root: Path, server_dir: Path, client_dir: Path, bundle_dir: Path, ou
     if problems:
         raise PackageError("\n".join(problems))
     files = stage(root, server_dir, client_dir, bundle_dir, version)
+    problems = reference_problems(root, spt_references(server_dir / "Masterkey.Server.dll"))
+    if problems:
+        raise PackageError("\n".join(problems))
     zip_path = out_dir / f"Masterkey-{version}-SPT4.1.x.zip"
     write_zip(files, zip_path)
     leaks = check_release.check(zip_path)

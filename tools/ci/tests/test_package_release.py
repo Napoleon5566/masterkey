@@ -7,6 +7,8 @@ import shutil
 import zipfile
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[3]
 _SPEC = importlib.util.spec_from_file_location("package_release", REPO / "tools" / "package_release.py")
 pr = importlib.util.module_from_spec(_SPEC)
@@ -14,6 +16,15 @@ _SPEC.loader.exec_module(pr)
 
 README = (REPO / "release" / "README.txt").read_text(encoding="utf-8").replace("{version}", "1.1.0")
 CHANGELOG = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+READ_REFERENCES = pr.spt_references
+
+
+@pytest.fixture(autouse=True)
+def references(monkeypatch):
+    """合成的 DLL 不是真的組件；預設當成參考 4.1.0。"""
+    refs = {"SPTarkov.Server.Core": (4, 1, 0, 0), "SPTarkov.DI": (4, 1, 0, 0)}
+    monkeypatch.setattr(pr, "spt_references", lambda dll: refs)
+    return refs
 
 
 def fake_repo(tmp_path: Path, version: str = "1.1.0", plugin: str = "1.1.0", client_guid: str = "com.example.mod") -> Path:
@@ -24,6 +35,8 @@ def fake_repo(tmp_path: Path, version: str = "1.1.0", plugin: str = "1.1.0", cli
     (root / "Directory.Build.props").write_text(f"<Project><PropertyGroup><MasterkeyVersion>{version}</MasterkeyVersion></PropertyGroup></Project>", encoding="utf-8")
     (root / "server" / "Masterkey.Server" / "Metadata.cs").write_text(f'public const string ModVersion = "{version}";\npublic const string Guid = "com.example.mod";', encoding="utf-8")
     (root / "client" / "Masterkey.Client" / "MasterkeyPlugin.cs").write_text(f'public const string Guid = "{client_guid}";\npublic const string SptCoreGuid = "com.example.core";\npublic const string Version = "{plugin}";', encoding="utf-8")
+    (root / pr.SPT_RANGE_FILE).parent.mkdir(parents=True)
+    shutil.copy(REPO / pr.SPT_RANGE_FILE, root / pr.SPT_RANGE_FILE)
     shutil.copy(REPO / "release" / "README.txt", root / "release" / "README.txt")
     shutil.copy(REPO / "CHANGELOG.md", root / "CHANGELOG.md")
     shutil.copy(REPO / "LICENSE", root / "LICENSE")
@@ -47,7 +60,7 @@ def fake_builds(tmp_path: Path, client_extra: dict[str, bytes] | None = None) ->
 
 
 def test_repo_docs_pass_the_release_checks():
-    assert pr.doc_problems(README, CHANGELOG, "1.1.0") == []
+    assert pr.doc_problems(README, CHANGELOG, pr.props_version(REPO)) == []
     assert pr.version_problems(REPO, pr.props_version(REPO)) == []
     assert pr.guid_problems(REPO) == []
 
@@ -127,3 +140,24 @@ def test_trace_plugin_in_the_package_fails(tmp_path):
 def test_changelog_needs_the_statement_first():
     moved = CHANGELOG.replace(pr.SUPPORT_EN, "", 1)
     assert any(p.startswith("CHANGELOG.md") and "supported-version" in p for p in pr.doc_problems(README, moved, "1.1.0"))
+
+
+def test_server_built_against_a_newer_spt_fails(tmp_path, references):
+    references["SPTarkov.Server.Core"] = (4, 1, 7, 0)
+    with pytest.raises(pr.PackageError, match="SPTarkov.Server.Core 4.1.7.0, newer than the lowest supported SPT 4.1.3"):
+        pr.package(fake_repo(tmp_path), *fake_builds(tmp_path), tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
+def test_reference_limits():
+    core = "SPTarkov.Server.Core"
+    assert pr.reference_problems(REPO, {core: (4, 1, 3, 0)}) == []
+    assert len(pr.reference_problems(REPO, {core: (4, 1, 0, 0), "SPTarkov.DI": (4, 1, 4, 0)})) == 1
+    assert pr.reference_problems(REPO, {}) == ["Masterkey.Server.dll: no reference to SPTarkov.Server.Core found"]
+
+
+def test_unreadable_dll_fails(tmp_path):
+    bad = tmp_path / "bad.dll"
+    bad.write_bytes(b"not an assembly")
+    with pytest.raises(pr.PackageError, match="cannot read the references"):
+        READ_REFERENCES(bad)

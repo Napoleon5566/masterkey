@@ -6,7 +6,7 @@
     握手協定版本另計。
   -->
   <PropertyGroup>
-    <MasterkeyVersion>1.1.0</MasterkeyVersion>
+    <MasterkeyVersion>1.1.1</MasterkeyVersion>
     <Version>$(MasterkeyVersion)</Version>
   </PropertyGroup>
   <PropertyGroup>

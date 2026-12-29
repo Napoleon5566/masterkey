@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    server 模組。參考 SPT 4.1.x 開發用安裝的組件（SPT_Runtime；server 為 net10.0），不複製進輸出。
-    建置：dotnet build server/Masterkey.Server -c Release（MK_SPT_ROOT 由 dev.cmd 設定，或以 -p:MkSptRoot=<path> 指定）
+    server 模組。參考 SPT 官方 NuGet 套件，不複製進輸出。
+    SPT 啟動時會拒絕「參考的 SPTarkov.Server.Core 比執行中的 SPT 新」的模組，所以參考版本不能高於支援範圍的下限，
+    也不能改成參考開發用安裝的組件。package_release.py 打包時檢查。
+    建置：dotnet build server/Masterkey.Server -c Release
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -11,20 +13,13 @@
     <AssemblyName>Masterkey.Server</AssemblyName>
     <RootNamespace>Masterkey.Server</RootNamespace>
     <GenerateDependencyFile>false</GenerateDependencyFile>
-    <MkSptRoot Condition="'$(MkSptRoot)' == ''">$(MK_SPT_ROOT)</MkSptRoot>
-    <SptRuntime>$(MkSptRoot)\SPT_Runtime</SptRuntime>
+    <SptReferenceVersion>4.1.2</SptReferenceVersion>
   </PropertyGroup>
-
-  <Target Name="MkCheckSptRoot" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="'$(MkSptRoot)' == '' Or !Exists('$(SptRuntime)\SPTarkov.Server.Core.dll')"
-           Text="MK_SPT_ROOT is not set or is not an SPT 4.1.x install (missing $(SptRuntime)\SPTarkov.Server.Core.dll)" />
-  </Target>
 
   <ItemGroup>
     <ProjectReference Include="..\Masterkey.Core\Masterkey.Core.csproj" />
-    <Reference Include="SPTarkov.Server.Core"><HintPath>$(SptRuntime)\SPTarkov.Server.Core.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="SPTarkov.DI"><HintPath>$(SptRuntime)\SPTarkov.DI.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="SPTarkov.Common"><HintPath>$(SptRuntime)\SPTarkov.Common.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="SemanticVersioning"><HintPath>$(SptRuntime)\SemanticVersioning.dll</HintPath><Private>false</Private></Reference>
+    <PackageReference Include="SPTarkov.Server.Core" Version="$(SptReferenceVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="SPTarkov.DI" Version="$(SptReferenceVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
+    <PackageReference Include="SPTarkov.Common" Version="$(SptReferenceVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
 </Project>

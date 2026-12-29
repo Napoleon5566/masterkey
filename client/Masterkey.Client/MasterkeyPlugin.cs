@@ -21,7 +21,7 @@ namespace Masterkey.Client
         public const string Guid = "com.napoleon5566.masterkey"; // = server Metadata.Guid（package_release.py 檢查）
 
         /// <summary>主版本號必須與 server 模組相同。</summary>
-        public const string Version = "1.1.0"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
+        public const string Version = "1.1.1"; // = Directory.Build.props MasterkeyVersion（package_release.py 檢查）
 
         private ClientLog? _log;
         private Notify? _notify;

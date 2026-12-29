@@ -2,7 +2,7 @@
 
 KAC Masterkey 風格的 M4 下掛泵動霰彈槍。模型以遊戲內 Remington 870 零件改造，只吃 12ga，膛 1 發＋彈倉 3 發，單機使用（不支援 Fika）。
 
-- Masterkey 在 SPT 4.1.3～4.1.7 會通過版本確認，但 1.1.0 只在 4.1.7 上測試過，不保證在其他版本能正常運作。版本確認也要求遊戲 client build 是 40743。沒有通過時，client 的功能會停用並顯示通知。SPT 5.0.0 請用 2.x。
+- Masterkey 1.1.1 的版本確認接受 SPT 4.1.3～4.1.7。1.1.0 在 SPT 4.1.7 做過遊戲內測試；1.1.1 還沒有在任何 SPT 版本做過遊戲內測試，不保證能正常運作。版本確認也要求遊戲 client build 是 40743。沒有通過時，client 的功能會停用並顯示通知。SPT 5.0.0 請用 2.x。
 - 這是 SPT 4.1.x 版（1.x）的分支 `spt-4.1`。SPT 5.0 版（2.x）在 [`main`](https://github.com/Napoleon5566/masterkey/tree/main) 分支。
 - 玩家用的安裝、設定、移除說明在 [`release/README.txt`](release/README.txt)，版本紀錄在 [`CHANGELOG.md`](CHANGELOG.md)。
 
@@ -38,7 +38,7 @@ KAC Masterkey 風格的 M4 下掛泵動霰彈槍。模型以遊戲內 Remington 
 | Blender | 5.2 | 模型建置（必要） |
 | Unity Editor | **2022.3.43f1**（必須與遊戲 client 相同） | bundle 建置（只改程式時不需要） |
 | AssetRipper | 2.0.0（免費版） | 提取遊戲資產（只改程式時不需要） |
-| SPT 4.1.x | 4.1.3～4.1.7，開發專用的一份安裝（目前用 4.1.7） | 編譯參考、測試 |
+| SPT 4.1.x | 4.1.3～4.1.7，開發專用的一份安裝（目前用 4.1.7） | client 編譯參考、測試 |
 
 建議另外準備一份**只給開發用**的 SPT 安裝，不要用平常在玩的那一份。
 
@@ -133,6 +133,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-all.ps1 -SkipAss
 2. `dotnet test client/Masterkey.Logic.Tests` 會用 Mono.Cecil 對新的 `Assembly-CSharp.dll` 檢查每個 patch 目標（`AnchorTable`）是否仍然剛好對到一個方法。
 3. 要看遊戲程式碼時，用 repo 內的 ilspycmd（`dotnet tool run ilspycmd`）反編譯到 `research/`（已列入 `.gitignore`，不提交）。
 4. 版本守門：server 的 metadata 範圍在 `server/Masterkey.Server/Metadata.cs`；支援的 SPT 版本範圍有三份，要一起改：`server/Masterkey.Core/Versioning/SptVersionCheck.cs`、`client/Masterkey.Logic/Framework/Texts.cs`（`MinSptVersion`、`MaxSptVersion`；client build 是 `RequiredClientBuild`）、`tools/check-env.ps1`（`$MinSptVersion`、`$MaxSptVersion`）。
+5. server 的編譯參考：SPT 會拒絕「編譯時參考的 `SPTarkov.Server.Core` 比執行中的 SPT 新」的模組，所以 `server/Masterkey.Server/Masterkey.Server.csproj` 的 `SptReferenceVersion`（官方 NuGet 套件）不能高於支援範圍的下限；打包時會檢查。
 
 ## 規則
 
