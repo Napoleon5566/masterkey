@@ -5,7 +5,7 @@ KAC Masterkey 風格的 M4 下掛泵動霰彈槍。模型以遊戲內 Remington 
 - 支援版本：**SPT 4.1.3（client 40743）**。
 - 玩家用的安裝、設定、移除說明在 [`release/README.txt`](release/README.txt)，版本紀錄在 [`CHANGELOG.md`](CHANGELOG.md)。
 
-> ⚠️ **升級 SPT 前必須先執行移除模式。** 升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留；升級到 4.2 以後，SPT 會因版本範圍拒絕載入**所有** server 模組，存檔中的 Masterkey 物品也會導致存檔無法載入。
+> ⚠️ **升級 SPT 前必須先執行移除模式。** 升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留。
 
 ## 專案結構
 

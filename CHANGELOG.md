@@ -1,6 +1,6 @@
 # Changelog
 
-僅支援 SPT 4.1.3（client 40743）。升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留；升級到 4.2 以後，SPT 會因版本範圍拒絕載入所有 server 模組（不只 Masterkey），存檔中的 Masterkey 物品也會導致存檔無法載入。因此升級 SPT 前，一律先在 4.1.3 執行移除模式。
+僅支援 SPT 4.1.3（client 40743）。升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留。升級 SPT 前，一律先在 4.1.3 執行移除模式。
 
 格式依 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號依 [Semantic Versioning](https://semver.org/lang/zh-TW/)。
 

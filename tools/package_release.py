@@ -27,8 +27,7 @@ sys.path.insert(0, str(ROOT / "tools" / "ci"))
 import check_release  # noqa: E402
 
 SUPPORT = "僅支援 SPT 4.1.3（client 40743）。"
-UPGRADE_WARNING = ("升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留；升級到 4.2 以後，SPT 會因版本範圍拒絕載入所有 server 模組"
-                   "（不只 Masterkey），存檔中的 Masterkey 物品也會導致存檔無法載入。因此升級 SPT 前，一律先在 4.1.3 執行移除模式。")
+UPGRADE_WARNING = ("升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留。升級 SPT 前，一律先在 4.1.3 執行移除模式。")
 RESCUE_ORDER = ("還原 SPT 備份", "重新安裝 Masterkey", "removeModItemsFromProfile")
 RESCUE_THIRD = ("手動複製整個", "(a)", "(b)", "(c)", "(d)", "(e)", "改回 false", "一定要改回")
 BRAND = re.compile(r"tarkov", re.IGNORECASE)

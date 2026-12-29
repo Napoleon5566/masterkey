@@ -1,6 +1,6 @@
 Masterkey 下掛霰彈槍 {version}
 
-僅支援 SPT 4.1.3（client 40743）。升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留；升級到 4.2 以後，SPT 會因版本範圍拒絕載入所有 server 模組（不只 Masterkey），存檔中的 Masterkey 物品也會導致存檔無法載入。因此升級 SPT 前，一律先在 4.1.3 執行移除模式。
+僅支援 SPT 4.1.3（client 40743）。升級到其他 4.1.x 時，Masterkey 會警告並停用功能，但物品定義保留。升級 SPT 前，一律先在 4.1.3 執行移除模式。
 
 （English summary at the end.）
 
@@ -58,7 +58,7 @@ client 端在 BepInEx\config\com.masterkey.underbarrel.cfg，也可以在遊戲�
 已經直接刪除、存檔變成 INVALID 時，依序嘗試，前一種不可行才用下一種：
 1. 還原 SPT 備份：從 SPT_Runtime\user\profiles\backups\ 取回刪除模組前的那一份。
 2. 在 SPT 4.1.3 重新安裝 Masterkey，執行上面的移除模式後再刪除。
-3. 最後手段 removeModItemsFromProfile：只在前兩種都不可行時使用，例如已升級到 4.2 以後，Masterkey 無法再載入。
+3. 最後手段 removeModItemsFromProfile：只在前兩種都不可行時使用。
    1. 關閉 server，先手動複製整個 SPT_Runtime\user\profiles\ 作為備份。
    2. 使用前先了解五項副作用：
       (a) 刪除所有已移除模組的物品，不只 Masterkey。
@@ -92,8 +92,7 @@ client 端在 BepInEx\config\com.masterkey.underbarrel.cfg，也可以在遊戲�
 ================================================================
 English summary
 ================================================================
-SPT 4.1.3 (client 40743) only. Before upgrading SPT, always run the uninstall mode on 4.1.3 first:
-upgrading to 4.2 or later makes SPT refuse every server mod, and Masterkey items left in a profile stop it from loading.
+SPT 4.1.3 (client 40743) only. Before upgrading SPT, always run the uninstall mode on 4.1.3 first.
 
 Install: extract the zip into the SPT root (the folder with SPT_Runtime and BepInEx). Install both parts.
 Uninstall: set "uninstall": { "enabled": true } in SPT_Runtime\user\mods\Masterkey\config\config.jsonc,
